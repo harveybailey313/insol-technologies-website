@@ -47,6 +47,270 @@ export type Insight = {
 
 export const insights: Insight[] = [
   {
+    slug: "ai-document-processing",
+    title: "Intelligent Document Processing Pipeline: How to Build One That Works",
+    description:
+      "Build an intelligent document processing pipeline: IDP vs OCR, architecture, LLM extraction, confidence thresholds, human review, security, cost and rollout.",
+    category: "AI",
+    date: "2026-11-25",
+    seoTitle: "Intelligent Document Processing Guide",
+    cover: "/insights/covers/ai-document-processing",
+    coverAlt: "Cover reading Intelligent Document Processing Pipeline: How to Build One That Works, InSol Technologies",
+    relatedServices: ["ai-intelligent-automation", "data-analytics", "enterprise-applications", "cloud-devops"],
+    relatedIndustries: ["healthcare", "ecommerce", "travel-hospitality", "technology"],
+    body: [
+      {
+        heading: "What is an intelligent document processing pipeline?",
+        paragraphs: [
+          "An intelligent document processing pipeline is the chain of software steps that turns incoming documents, such as invoices, claim forms, bills of lading, contracts or ID cards, into checked, structured data that another system can use without someone retyping it. AWS describes intelligent document processing (IDP) as automating manual data entry from paper documents or document images [into digital business processes](https://aws.amazon.com/what-is/intelligent-document-processing/), and IBM breaks the work into [classification, data extraction and data output](https://www.ibm.com/think/topics/intelligent-document-processing).",
+          "Those definitions are accurate, but they hide the part that decides whether a project succeeds: what happens between extraction and the moment data lands in your ERP, CRM, claims or case system. Even a model that reads a total correctly 95 times out of 100 still creates five bad records per hundred unless the pipeline catches them. This guide is written from that engineering angle. It covers the stages of a production IDP pipeline, how OCR and large language models (LLMs) fit, how to set confidence thresholds and human review, how to secure it, what drives cost, and how to roll it out in phases.",
+          "If you are still deciding which processes are worth automating at all, our guide on [how to implement AI in business](/insights/how-to-implement-ai-in-business/) covers use-case selection, and the [AI readiness assessment](/insights/ai-readiness-assessment/) helps check whether your data and teams are ready.",
+        ],
+      },
+      {
+        heading: "IDP vs OCR vs LLM extraction: what each one actually does",
+        paragraphs: [
+          "The most common confusion in this space is treating OCR and IDP as competing products. They work at different levels. Optical character recognition (OCR) answers \"what text is on this page?\". IDP answers \"what kind of document is this, which value belongs in which field, is it right, and where should it go?\". OCR is usually one stage inside an IDP pipeline, especially for scans and photos. Open source engines such as [Tesseract](https://tesseract-ocr.github.io/tessdoc/) (Apache 2.0 licensed) and cloud services all provide that recognition layer.",
+          "LLMs and vision-language models added a third option: reading a document's layout-aware text or page image and filling a target schema directly, including layouts the system has never seen. That makes extraction far more flexible, but it does not remove the need for validation, review and audit, which is why LLM extraction is best treated as a stage inside the pipeline rather than a replacement for it.",
+        ],
+        table: {
+          caption: "OCR, template-based capture and IDP with AI extraction compared",
+          headers: ["", "OCR only", "Template / zonal capture", "IDP pipeline with ML or LLM extraction"],
+          rows: [
+            ["Output", "Text with positions", "Values from fixed page zones", "Named fields and tables in a defined schema, validated"],
+            ["New layouts", "Not applicable (text only)", "New template per layout or vendor", "Handles unseen layouts; tune or fine-tune for your own"],
+            ["Document types", "Does not distinguish them", "One template per known type", "Classifies and splits mixed files"],
+            ["Validation and review", "You build it", "Basic field rules", "Business rules, confidence routing and human review built in"],
+            ["Best fit", "Search, archives, digitization", "A few stable, high-volume forms", "Varied, high-volume documents that drive decisions"],
+          ],
+        },
+      },
+      {
+        heading: "Intelligent document processing architecture: the 7 stages",
+        paragraphs: [
+          "Vendors draw the boxes differently, but production pipelines converge on the same stages. Google Cloud's [Document AI overview](https://cloud.google.com/document-ai/docs/overview), for example, organizes its processors into digitize (OCR), extract and classify (including splitting a PDF that contains several real documents). The reference architecture below adds the stages that sit around the models and make the output safe to use.",
+        ],
+        subsections: [
+          {
+            heading: "1. Intake: one front door with a durable record",
+            paragraphs: [
+              "Documents arrive by email, upload, scanner, SFTP, partner portal or API. Route every channel into a single intake service that stores the original file unchanged, assigns a document ID, records the source and computes a content hash so the same attachment sent twice becomes one document, not two. Keep the business document separate from processing jobs, so a job can be retried without creating a new document.",
+            ],
+          },
+          {
+            heading: "2. Pre-processing and OCR",
+            paragraphs: [
+              "Convert every input to a common representation: page images plus native text where the file already has it (digital PDFs often do, scans do not). Deskew, rotate and check image quality before extraction. Microsoft's guidance on [accuracy and confidence scores](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept/accuracy-confidence) notes that low text-read confidence is a signal to improve input quality, so measure it here rather than discovering the problem in extracted fields.",
+            ],
+          },
+          {
+            heading: "3. Classification and splitting",
+            paragraphs: [
+              "Decide what each document is before extracting anything, because each type has its own schema, rules and review thresholds. Split multi-document packets (a loan package or a claim bundle) into logical documents. Always include an \"unknown\" class that sends new or unexpected documents to a person instead of forcing them into the nearest schema.",
+            ],
+          },
+          {
+            heading: "4. Extraction into a versioned schema",
+            paragraphs: [
+              "Define a schema per document type, ideally in [JSON Schema](https://json-schema.org/), with field names, types, allowed values, required fields and clear field descriptions. Extraction then fills that schema, using a prebuilt model (invoice, receipt, ID, tax form), a custom-trained model or an LLM. Capture a confidence value and the source location (page and region) for every field, so reviewers and auditors can see where each value came from. Version schemas like code and test changes against the same evaluation set.",
+            ],
+          },
+          {
+            heading: "5. Validation with deterministic rules",
+            paragraphs: [
+              "Validation is code, not a model. Check arithmetic (line items sum to the subtotal, subtotal plus tax equals the total), cross-field logic (due date after invoice date), formats (dates, tax IDs, bank details) and reference data (the vendor exists, the purchase order is open, the bank account matches the vendor master). These checks catch errors that a confident model can still make and are also your first defense against fraudulent documents.",
+            ],
+          },
+          {
+            heading: "6. Routing and human review",
+            paragraphs: [
+              "Combine field confidence and validation results into a routing decision per document: straight through, review specific fields, or reject. Reviewers should see the page image next to the proposed values and fix only the flagged fields. Store every correction as labeled data. The next section covers how to set the thresholds.",
+            ],
+          },
+          {
+            heading: "7. Posting, audit trail and feedback",
+            paragraphs: [
+              "Deliver approved data to the target system through its API, keyed on the document ID so a retry can never create a duplicate invoice or payment. Record what was posted, when, by which pipeline and schema version, and who reviewed it. That trail, from original file to booked record, is what auditors and finance teams will ask for. Our [enterprise applications](/services/enterprise-applications/) team builds these ERP and CRM integrations, and the integration patterns in our [legacy application modernization guide](/insights/legacy-application-modernization/) apply when the target system is old.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Building the AI document processing pipeline: tools and platform choices",
+        paragraphs: [
+          "Every major cloud offers the building blocks, and specialist intelligent document processing software adds review screens, connectors and pre-trained models on top. The right choice depends less on raw extraction quality than on where your data may be processed, which document types you have and how much of the surrounding workflow you need to own.",
+        ],
+        bullets: [
+          "[Amazon Textract](https://docs.aws.amazon.com/textract/latest/dg/how-it-works.html) offers text detection, form and table analysis, and specialized operations for invoices and receipts, identity documents and lending documents, with synchronous calls for single pages and asynchronous jobs for multipage files.",
+          "[Azure AI Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview) provides Read and Layout models, prebuilt models for documents such as invoices, receipts, bank statements, US tax forms and health insurance cards, and custom models.",
+          "[Google Cloud Document AI](https://cloud.google.com/document-ai/docs/overview) provides Enterprise OCR, Form Parser, a layout parser, pretrained and custom extractors, and custom classifiers and splitters.",
+          "LLM APIs with schema-constrained output, such as OpenAI's [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs), can fill a JSON Schema directly from document text or images. OpenAI's own documentation is clear that your application must still handle refusals, incomplete responses and errors, and validate business rules the schema does not express.",
+          "Open source intelligent document processing tools, from OCR engines such as Tesseract to layout and extraction libraries, suit teams that need full control over data location or have unusual documents, at the cost of owning more engineering and operations.",
+        ],
+      },
+      {
+        heading: "Build vs buy vs hybrid",
+        paragraphs: [
+          "Most organizations end up with a hybrid: managed OCR and extraction services or an IDP platform for the model work, with their own code for validation, routing, integration and audit, because those parts encode business rules no vendor knows. Use the table to decide where your project sits.",
+        ],
+        table: {
+          caption: "Choosing an approach for intelligent document processing",
+          headers: ["Approach", "Fits when", "Watch out for"],
+          rows: [
+            ["Buy an IDP platform", "Common document types (invoices, receipts, IDs), a standard target system with a ready connector, and limited in-house engineering", "Per-page pricing at high volume, how custom rules are expressed, data residency and export of your labeled data"],
+            ["Build on cloud AI services", "You already run on that cloud, need custom rules and integrations, and want to own the workflow", "You own review screens, monitoring and evaluation; services and models change over time"],
+            ["Build with LLM extraction", "Many layouts, long-tail document types, or fields that need reading comprehension (contract clauses, free-text notes)", "Per-call cost on long documents, prompt injection, output drift between model versions, and where data is processed"],
+            ["Hybrid", "Most real projects: managed extraction plus your own validation, routing, posting and audit", "Clear contracts between stages so you can swap a model without rewriting the pipeline"],
+          ],
+        },
+      },
+      {
+        heading: "Confidence thresholds and human-in-the-loop review",
+        paragraphs: [
+          "Confidence scores are useful but easy to misread. Microsoft explains that a field confidence of 0.95 means the prediction is likely correct about 19 times out of 20, and recommends using confidence to decide whether to accept a prediction automatically or flag it for review. The same documentation points out that text-read confidence and field extraction confidence are separate, so you should check both. For custom models it suggests targeting an estimated accuracy of 80% or higher, and close to 100% for sensitive cases like financial or medical records, with a human review stage for critical workflows.",
+          "In practice, set thresholds per field, not per document, and set them from your own labeled data rather than a vendor default:",
+        ],
+        bullets: [
+          "Rank fields by the cost of an error. A wrong invoice total or bank account is expensive; a wrong ship-to contact name is not. Critical fields get stricter thresholds and always-on validation.",
+          "Build a labeled evaluation set of real documents per type, including poor scans, unusual layouts and edge cases, and measure accuracy field by field.",
+          "Pick the threshold for each field where, on that set, values above it are correct often enough for the business to accept without review. Re-check after every model, prompt or schema change.",
+          "Send a random sample of straight-through documents to review as well. Amazon's human review service, [Amazon Augmented AI](https://docs.aws.amazon.com/sagemaker/latest/dg/a2i-use-augmented-ai-a2i-human-review-loops.html), was designed around exactly this pattern of low-confidence and random-sample review, though AWS notes it is no longer open to new customers, so new builds usually implement the review queue themselves.",
+          "Track the review rate, correction rate per field and time in queue. A rising correction rate on one field is often the first sign of a new layout or a vendor changing its invoice template.",
+        ],
+      },
+      {
+        heading: "Intelligent document processing with generative AI: where LLMs help and where they need guardrails",
+        paragraphs: [
+          "LLM document extraction is strongest on variety: many supplier invoice layouts, free-text sections, handwritten notes after OCR, and documents where a field must be interpreted rather than located, such as a termination clause in a contract. It is weaker where traditional models and rules are already reliable, such as fixed government forms, and it needs extra controls in four areas:",
+        ],
+        subsections: [
+          {
+            heading: "Constrain and validate the output",
+            paragraphs: [
+              "Use schema-constrained output so every response parses, but treat a schema-valid object as unverified data. Run the same deterministic validation as for any other extractor and compute derived values (totals, dates, tax) in code rather than asking the model.",
+            ],
+          },
+          {
+            heading: "Treat document content as untrusted input",
+            paragraphs: [
+              "The [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) lists prompt injection as its first risk and describes indirect injection through external files, instructions that need not be visible to a human, and an example of a resume carrying hidden prompts. In an IDP pipeline, a document could try to change a payee or approve itself. Keep the extraction model away from tools and write access, separate document text from instructions, validate outputs with code and require human approval for high-risk actions such as payments.",
+            ],
+          },
+          {
+            heading: "Ground every value",
+            paragraphs: [
+              "Ask for the page and text span that supports each extracted value, and reject values with no supporting evidence. Grounding makes review faster and catches values the model inferred instead of read.",
+            ],
+          },
+          {
+            heading: "Pin and test model versions",
+            paragraphs: [
+              "Pin model versions in configuration, run the evaluation set before switching, and keep the old version available for rollback. Treat prompt and schema changes as releases. Our [quality engineering](/services/quality-engineering/) practice applies the same regression discipline to AI components.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Security, privacy and compliance",
+        paragraphs: [
+          "Documents are often the most sensitive data a business holds: bank details, tax IDs, medical records, identity documents. Design the pipeline so that sensitive data is processed in approved locations, encrypted in storage and transit, visible only to the reviewers who need it, and deleted on a defined schedule.",
+          "In US healthcare, the [HHS guidance on HIPAA and cloud computing](https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html) states that a cloud service provider that creates, receives, maintains or transmits electronic protected health information for a covered entity is a business associate and needs a business associate agreement, even if it only stores encrypted data without the key. Apply that to every OCR, LLM and storage service in the pipeline. Our [HIPAA compliant app development guide](/insights/hipaa-compliant-app-development/) covers the wider safeguards, and our [healthcare](/industries/healthcare/) work follows them. For AI governance more broadly, the voluntary [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and its Generative AI Profile give a structure for mapping and managing these risks.",
+        ],
+      },
+      {
+        heading: "Intelligent document processing cost: what actually drives it",
+        paragraphs: [
+          "Most cloud document services charge per page. As one published example, the [Amazon Textract pricing page](https://aws.amazon.com/textract/pricing/) lists text detection at $0.0015 per page for the first million pages a month in the US West (Oregon) region, so 100,000 pages costs $150; richer analysis features cost more per page. List prices change, so check current pricing for your region and features.",
+          "Service fees are rarely the largest line, though. Total cost is driven by:",
+        ],
+        bullets: [
+          "Pages, not documents: a 40-page contract costs forty times a one-page receipt, and LLM costs grow with document length and image resolution.",
+          "Review labor: every point of review rate is people's time, which is why per-field thresholds and better input quality pay off.",
+          "Exceptions and rework: unknown document types, failed validations and posting errors need owners and screens.",
+          "Reprocessing: re-running history after a schema or model change multiplies page costs, so keep parsed results and re-extract from them where possible.",
+          "Engineering and operations: integrations, monitoring, evaluation sets and on-call. Our [cloud and DevOps](/services/cloud-devops/) team sizes the infrastructure side, and our article on [putting AI in production workflows](/insights/putting-ai-in-production-workflows/) covers the operating habits.",
+        ],
+      },
+      {
+        heading: "Intelligent document processing use cases by industry",
+        paragraphs: [
+          "AWS lists healthcare, finance, legal, logistics and human resources among the main IDP use cases. The pattern is the same everywhere: high volume, varied layouts and data that triggers a decision.",
+        ],
+        table: {
+          headers: ["Industry", "Typical documents", "Key validation"],
+          rows: [
+            ["Finance and accounts payable", "Invoices, receipts, statements, remittances", "Totals reconcile, PO match, vendor and bank details match master data, duplicate check"],
+            ["Healthcare", "Intake forms, referrals, insurance cards, claims attachments", "Patient match, coverage details, HIPAA controls on every service ([healthcare](/industries/healthcare/))"],
+            ["Insurance", "Claim forms, loss reports, medical bills, policy documents", "Policy active, amounts within limits, fraud indicators routed to review"],
+            ["Logistics and ecommerce", "Bills of lading, packing lists, customs and supplier documents", "Shipment, SKU and quantity match the order ([ecommerce](/industries/ecommerce/))"],
+            ["Travel and hospitality", "Supplier invoices, booking confirmations, ID documents", "Booking reference match, rate and tax checks ([travel and hospitality](/industries/travel-hospitality/))"],
+            ["Legal and HR", "Contracts, NDAs, resumes, onboarding forms", "Clause presence, dates and parties, consent and retention rules"],
+          ],
+        },
+      },
+      {
+        heading: "A phased rollout plan",
+        paragraphs: [
+          "The safest way to launch is to earn automation field by field instead of switching it on all at once.",
+        ],
+        bullets: [
+          "Pick one document type with high volume and a clear owner, such as supplier invoices for one business unit. Collect a representative sample and label it.",
+          "Build the full pipeline end to end, including review and posting, before tuning extraction. A thin pipeline that works beats a perfect model with no workflow.",
+          "Run in shadow mode: the pipeline extracts and validates while people keep working as before, and you compare results field by field.",
+          "Turn on straight-through processing for the fields and document variants that meet your thresholds; keep everything else in review.",
+          "Add document types one at a time, reusing intake, validation, review and posting. Revisit thresholds monthly with the correction data.",
+        ],
+        ordered: true,
+      },
+      {
+        heading: "Checklist before you go live",
+        paragraphs: [
+          "Use this list as a go-live gate for any intelligent document processing pipeline:",
+        ],
+        bullets: [
+          "Every channel lands in one intake with original files stored unchanged and duplicates detected.",
+          "Document types, schemas and an unknown class are defined and versioned.",
+          "A labeled evaluation set exists per document type and is run on every change.",
+          "Thresholds are set per field from your own data, with random sampling of straight-through documents.",
+          "Deterministic validation covers arithmetic, cross-field rules and reference data.",
+          "Reviewers see page images beside values; corrections are stored as labels.",
+          "Posting is idempotent, and the audit trail links each record to its source file, versions and reviewer.",
+          "LLM stages have no write access, outputs are validated in code and high-risk actions need approval.",
+          "Data location, encryption, access, retention and contracts (including BAAs where needed) are approved.",
+          "Dashboards show volume, straight-through rate, review rate, corrections per field, cost per page and failures.",
+        ],
+      },
+      {
+        heading: "How InSol Technologies can help",
+        paragraphs: [
+          "InSol Technologies designs and builds document automation for businesses in the USA and worldwide, from choosing the extraction approach to the validation, review screens, integrations and monitoring around it. Our [AI and intelligent automation](/services/ai-intelligent-automation/) team handles the model and pipeline work, and our [data and analytics](/services/data-analytics/) team makes sure the extracted data is usable downstream. If documents also need to be searchable or answerable after extraction, see our [RAG application development guide](/insights/rag-application-development/), or read [how to build AI agents for business](/insights/build-ai-agents-for-business/) for workflows that act on the extracted data. To discuss your documents and systems, [contact us](/contact/).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What is intelligent document processing?",
+        a: "Intelligent document processing (IDP) uses OCR, machine learning and increasingly large language models to classify documents, extract the fields you need, validate them against business rules and send the checked data to systems such as an ERP or CRM, with uncertain values routed to a person for review.",
+      },
+      {
+        q: "What is the difference between IDP and OCR?",
+        a: "OCR converts the text on a page into machine-readable text. IDP is a full pipeline that usually includes OCR, then adds classification, field extraction, validation, human review and integration. OCR tells you what text is on the page; IDP tells you what that text means and whether it is safe to use.",
+      },
+      {
+        q: "Can generative AI replace traditional intelligent document processing?",
+        a: "LLMs can replace or complement the extraction step, especially for varied layouts and free text, but they do not replace intake, validation, review, idempotent posting or audit. Treat LLM output as unverified data, validate it in code and protect the pipeline against prompt injection in document content.",
+      },
+      {
+        q: "How accurate is intelligent document processing?",
+        a: "Accuracy depends on document quality, type and the model, so measure it on your own labeled documents field by field. Microsoft, for example, suggests targeting at least 80% estimated accuracy for custom models and close to 100% for financial or medical records, with human review for critical workflows.",
+      },
+      {
+        q: "How much does intelligent document processing cost?",
+        a: "Cloud services typically charge per page, and prices vary by feature and region. Total cost also includes human review time, exception handling, reprocessing after changes, integrations and operations, which together often matter more than the per-page fee.",
+      },
+    ],
+  },
+  {
     slug: "kubernetes-cost-optimization",
     title: "Kubernetes Cost Optimization: 10 Practical Ways to Cut Cluster Spend",
     description:
