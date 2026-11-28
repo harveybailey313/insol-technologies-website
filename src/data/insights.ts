@@ -2483,7 +2483,7 @@ export const insights: Insight[] = [
           "Ecommerce: handling order status and return requests across the store, payment and shipping systems, and flagging exceptions to staff. Our [ecommerce website development](/insights/ecommerce-website-development/) guide covers the systems involved.",
           "Healthcare: preparing administrative work such as referral intake or prior authorization packets for staff to review, with privacy controls in place (see our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide).",
           "Travel and hospitality: managing booking changes and cancellations within policy, and handing complex cases to agents with the full context.",
-          "Back office: matching invoices to purchase orders, chasing missing documents and preparing reports from several systems.",
+          "Back office: matching invoices to purchase orders, chasing missing documents and preparing reports from several systems. For high-volume extraction from invoices and forms, a dedicated [document processing pipeline](/insights/ai-document-processing/) is often simpler and easier to audit than an agent.",
         ],
       },
       {
@@ -3639,7 +3639,7 @@ export const insights: Insight[] = [
           {
             heading: "Step 5: Design the target architecture",
             paragraphs: [
-              "Define where the application is heading: hosting model, application structure, integration style, data platform, identity and observability. For many teams this means cloud hosting, a modular design or services where they are justified, API-first integration, managed databases and automated deployment pipelines.",
+              "Define where the application is heading: hosting model, application structure, integration style, data platform, identity and observability. For many teams this means cloud hosting, a modular design or services where they are justified, API-first integration, managed databases and automated deployment pipelines. If the target includes a new database, our guide to [migrating a database to PostgreSQL](/insights/database-migration-postgresql/) covers assessment, schema conversion, data movement and validation.",
               "Avoid adopting microservices by default. A well-structured modular monolith is often easier to run and change than a large number of small services, and it can be split further later if parts of the system genuinely need it.",
             ],
           },
@@ -3993,7 +3993,7 @@ export const insights: Insight[] = [
               "Most practical use cases fall into a handful of patterns. Knowing the pattern helps you estimate effort and risk early.",
             ],
             bullets: [
-              "Document processing: extracting data from invoices, forms, claims or contracts and routing it to the right system.",
+              "Document processing: extracting data from invoices, forms, claims or contracts and routing it to the right system. Our guide to [building an intelligent document processing pipeline](/insights/ai-document-processing/) covers this use case step by step.",
               "Knowledge assistants: answering staff or customer questions from approved internal content.",
               "Classification and routing: sorting tickets, emails or leads and sending them to the right queue.",
               "Forecasting and prediction: estimating demand, churn, no-shows or stock needs from historical data.",
@@ -4293,7 +4293,7 @@ export const insights: Insight[] = [
       {
         heading: "Mobile apps across industries",
         paragraphs: [
-          "In [healthcare](/industries/healthcare/), apps such as patient portals or remote monitoring tools must protect sensitive data, control access carefully and often integrate with clinical systems. In [ecommerce](/industries/ecommerce/), fast product search, a smooth checkout and push notifications tied to orders matter most. [Travel and hospitality](/industries/travel-hospitality/) apps depend on booking, payment and loyalty integrations and must handle poor connectivity on the road. For [technology and SaaS companies](/industries/technology/), the mobile app usually extends an existing platform, so shared APIs and consistent permissions are key, as covered in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
+          "In [healthcare](/industries/healthcare/), apps such as patient portals or remote monitoring tools must protect sensitive data, control access carefully and often integrate with clinical systems. In [ecommerce](/industries/ecommerce/), fast product search, a smooth checkout and push notifications tied to orders matter most. [Travel and hospitality](/industries/travel-hospitality/) apps depend on booking, payment and loyalty integrations and must handle poor connectivity on the road; our [travel app development guide](/insights/travel-app-development/) covers these features in detail. For [technology and SaaS companies](/industries/technology/), the mobile app usually extends an existing platform, so shared APIs and consistent permissions are key, as covered in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
         ],
       },
       {
@@ -4707,14 +4707,14 @@ export const insights: Insight[] = [
       {
         heading: "Choosing a tech stack for your MVP",
         paragraphs: [
-          "The right stack for an MVP is one your team can build with quickly and that will not need to be thrown away if the product works.",
+          "The right stack for an MVP is one your team can build with quickly and that will not need to be thrown away if the product works. If no one on the founding team can make these calls, a [fractional CTO](/insights/fractional-cto-startups/) can choose the stack and review the architecture part-time.",
           "Whatever stack you choose, keeping configuration out of the code and services stateless where possible makes the MVP easier to scale later. The [Twelve-Factor App](https://12factor.net/) methodology is a short, practical checklist for this.",
         ],
         bullets: [
           "Favor mature, widely used frameworks with strong hiring pools over novel tools.",
           "Use managed cloud services for hosting, databases, authentication and storage so the team spends time on product, not infrastructure.",
           "Choose web, mobile or both based on where your users are; a responsive web app is often the fastest first step, as covered by our [web and mobile development](/services/web-mobile-development/) team.",
-          "If you plan a multi-tenant SaaS, decide early how tenants, billing and permissions will work; our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/) covers these choices.",
+          "If you plan a multi-tenant SaaS, decide early how tenants, billing and permissions will work; our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/) covers these choices, and our [SaaS product development guide](/insights/saas-product-development/) covers the stages after the MVP.",
           "Add AI features only where they serve the core journey, and plan for evaluation and monitoring from the start, as described in [putting AI into production workflows](/insights/putting-ai-in-production-workflows/).",
         ],
       },
