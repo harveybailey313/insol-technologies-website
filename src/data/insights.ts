@@ -47,6 +47,309 @@ export type Insight = {
 
 export const insights: Insight[] = [
   {
+    slug: "rest-api-design-best-practices",
+    title: "REST API Design Best Practices for SaaS Products",
+    description: "REST API design best practices for SaaS: endpoint naming, versioning, cursor pagination, idempotency keys, error format, tenant security and rate limits.",
+    category: "SaaS",
+    date: "2026-12-02",
+    seoTitle: "REST API Design Best Practices for SaaS",
+    cover: "/insights/covers/rest-api-design-best-practices",
+    coverAlt: "Cover reading REST API Design Best Practices for SaaS Products, InSol Technologies",
+    relatedServices: ["saas-products", "product-engineering", "cloud-devops", "quality-engineering", "enterprise-applications"],
+    relatedIndustries: ["technology", "healthcare", "ecommerce", "travel-hospitality"],
+    body: [
+      {
+        heading: "Why REST API design matters more for SaaS",
+        paragraphs: [
+          "REST API design best practices for SaaS are the conventions that keep a public API predictable, secure and cheap to change after customers have built integrations on it: resource-oriented endpoints, a written versioning policy, pagination on every list, idempotent writes, one error format, strict tenant scoping and published rate limits. Most of them are easy to adopt on day one and painful to retrofit once paying customers depend on the old behavior.",
+          "That last point is the SaaS-specific problem. An internal API can change when the frontend changes. A SaaS API cannot, because the code calling it belongs to your customers, their agencies and your integration partners, and none of them deploy on your schedule. Google's API design guidance makes the point bluntly for pagination: collections must be [paginated from the outset](https://google.aip.dev/158), because adding pagination to an existing method is a backwards-incompatible change. The same is true of error formats, ID formats and authentication schemes.",
+          "This guide is written for CTOs, tech leads and product engineers building or cleaning up a B2B SaaS API. It goes in the order decisions are usually made, cites the HTTP standards and vendor documentation behind each recommendation, and ends with a checklist you can use in design review. For the wider platform decisions around tenancy, identity and billing, see our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
+        ],
+      },
+      {
+        heading: "REST API design best practices for SaaS: the short list",
+        paragraphs: [
+          "If you only have time for a design review checklist, these are the decisions that matter most. Each one is explained with examples in the sections that follow.",
+        ],
+        ordered: true,
+        bullets: [
+          "Model endpoints as plural resource nouns, keep nesting shallow, and use HTTP methods for the verbs.",
+          "Pick one versioning scheme, define what counts as a breaking change, and announce deprecations with dates and headers.",
+          "Paginate every collection from the first release, with a default and a maximum page size and opaque cursors.",
+          "Make every retryable write safe to retry: idempotent PUT and DELETE, idempotency keys for POST.",
+          "Return errors in one machine-readable format (RFC 9457 problem details) with stable error codes.",
+          "Derive the tenant from the credential, check object-level and field-level authorization on every request, and never trust an ID in the URL on its own.",
+          "Rate limit per API key and per tenant, return 429 with Retry-After, and cap expensive parameters.",
+          "Use optimistic concurrency (ETag and If-Match) for updates that users can collide on.",
+          "Return 202 Accepted with a status resource for long-running work instead of holding the connection open.",
+          "Sign webhooks, version their payloads, and treat them as part of the API contract.",
+          "Write the contract in OpenAPI first and lint and test it in CI so the docs and the code cannot drift.",
+        ],
+      },
+      {
+        heading: "REST API endpoint design: resources, URLs and methods",
+        paragraphs: [
+          "Good REST API endpoint design starts with the business entities customers think in, not your database tables or internal services. Google Cloud's API team calls this designing [outside-in rather than inside-out](https://cloud.google.com/blog/products/api-management/restful-web-api-design-best-practices): write down what integrators actually need to do, then shape resources around those use cases. The table below shows what that looks like for a typical B2B SaaS resource.",
+        ],
+        subsections: [
+          {
+            heading: "REST API URL design best practices",
+            paragraphs: [
+              "Use nouns for resources and let the HTTP method carry the action. Microsoft's [web API design guidance](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design) recommends plural nouns for collection URIs, such as /customers for the collection and /customers/5 for one item, and warns against deep hierarchies like /customers/1/orders/99/products. In practice, one level of nesting for true ownership is enough; beyond that, give the child resource its own top-level collection with a filter, for example /invoices?customer_id=cus_123.",
+            ],
+            bullets: [
+              "Plural or singular? Use plural nouns for collections (/projects, /projects/{id}). It is the convention most developers expect, and consistency matters more than the choice itself.",
+              "Use lowercase paths with hyphens for multi-word segments (/api-keys), and choose one casing for JSON fields (snake_case or camelCase) and never mix them.",
+              "Expose stable, opaque IDs. Prefixed IDs such as prj_8Fq2... are easier to debug in support tickets than raw integers and do not leak record counts.",
+              "Keep credentials out of URLs. The [OWASP REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) notes that API keys and tokens in URLs can be captured in web server logs; send them in headers.",
+              "For actions that do not map cleanly to CRUD, such as sending an invoice, prefer a sub-resource that is created (POST /invoices/{id}/sends) or a clearly named action endpoint, and document it as non-idempotent unless you make it so.",
+            ],
+          },
+          {
+            heading: "Use HTTP methods and status codes as defined",
+            paragraphs: [
+              "GET reads, POST creates or triggers, PUT replaces, PATCH partially updates and DELETE removes. Do not change state on GET: browsers, proxies and crawlers assume they can repeat it. Microsoft's [implementation guidance](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-implementation) recommends that a POST that creates a resource return 201 Created with the new resource's URI in the Location header.",
+              "Use status codes for what they mean: 400 for malformed input, 401 when the caller is not authenticated, 403 when an authenticated caller is not allowed, 404 for resources that do not exist or that the caller must not know exist, 409 for state conflicts, 422 for validation failures if you distinguish them from 400, 429 for rate limits, and 5xx only for genuine server faults. Clients build retry logic on these codes, so a 500 for a validation error will cause pointless retries.",
+            ],
+          },
+        ],
+        table: {
+          caption: "Example endpoint map for a B2B SaaS project-management API",
+          headers: ["Operation", "Request", "Success response", "Notes"],
+          rows: [
+            [
+              "List projects",
+              "GET /v1/projects?limit=50&cursor=...",
+              "200 with data and next_cursor",
+              "Scoped to the caller's tenant; default and max limit documented",
+            ],
+            ["Create project", "POST /v1/projects", "201 with Location header", "Accepts an Idempotency-Key header"],
+            [
+              "Get project",
+              "GET /v1/projects/{project_id}",
+              "200 with ETag header",
+              "404 if the project belongs to another tenant",
+            ],
+            ["Update project", "PATCH /v1/projects/{project_id}", "200", "Requires If-Match; 412 if the ETag is stale"],
+            ["Archive project", "DELETE /v1/projects/{project_id}", "204", "Repeating it has no further effect"],
+            [
+              "Export project",
+              "POST /v1/projects/{project_id}/exports",
+              "202 with Location of the export job",
+              "Client polls the job or receives a webhook",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "API versioning best practices: choose a scheme and a deprecation policy",
+        paragraphs: [
+          "The question behind API versioning best practices is not which syntax to use but which changes you will promise not to make. Write that promise down before the first external customer integrates. Additive changes, such as a new optional request field, a new response field or a new endpoint, are normally safe if clients are told to ignore unknown fields. Removing or renaming a field, changing a type, tightening validation, changing default sort order or changing the meaning of a status are breaking changes and need a new version.",
+          "Microsoft's guidance lists the common options: no versioning, URI versioning, query string versioning, header versioning and media type versioning. Its implementation guide adds two rules worth copying: keep the contracts of supported versions intact when you ship a breaking change, and define what happens when a version is omitted, malformed or unsupported instead of silently changing which contract an existing caller receives.",
+        ],
+        table: {
+          caption: "How to version a REST API: common schemes compared",
+          headers: ["Scheme", "Example", "Strengths", "Trade-offs"],
+          rows: [
+            [
+              "URI path",
+              "/v1/projects",
+              "Visible in logs, docs and support tickets; easy to route at the gateway",
+              "Major versions only; every resource URI changes when the version does",
+            ],
+            [
+              "Header",
+              "Api-Version: 2026-12-01",
+              "Clean URIs; supports fine-grained, date-based versions",
+              "Easy to forget in clients; caches must vary on the header",
+            ],
+            [
+              "Query string",
+              "/projects?api-version=2",
+              "Simple to try in a browser",
+              "Mixes version with filters; easy to drop when building URLs",
+            ],
+            [
+              "Media type",
+              "Accept: application/vnd.example.v2+json",
+              "Precise per-representation versioning",
+              "Harder for integrators to discover and test",
+            ],
+          ],
+        },
+        subsections: [
+          {
+            heading: "What we recommend for most SaaS APIs",
+            paragraphs: [
+              "Use a major version in the path (/v1) so routing and support are obvious, avoid breaking changes inside a major version, and pin each API key or tenant to the version it started on if you need finer control. When you do retire something, say so in the response itself: [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html) defines a Deprecation response header (for example, Deprecation: @1688169599) and a deprecation link relation pointing to migration notes, and [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html) defines a Sunset header for the date a URI is expected to stop responding. Pair the headers with email notice to the account owners whose keys still call the old version, which you can only do if you log version usage per key.",
+              "Retired versions that keep running quietly are also a security problem. OWASP lists [improper inventory management](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), including deprecated API versions and exposed debug endpoints, as API9 in its API Security Top 10.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "API pagination best practices: offset vs cursor",
+        paragraphs: [
+          "Every list endpoint needs pagination from its first release, with a documented default page size and a hard maximum. Microsoft recommends meaningful defaults such as limit=25 and an upper limit to help prevent denial-of-service through huge pages. Google's AIP-158 adds that an API should coerce an oversized page size down to the maximum, may return fewer items than requested, and should signal the end of the collection by omitting the next-page token.",
+          "Offset pagination (limit and offset) is simple and lets users jump to page 40, which suits admin tables. On large or fast-changing collections it gets slower as the offset grows and can skip or repeat records when rows are inserted between requests. Cursor (keyset) pagination returns an opaque token that encodes where the last page ended, so each page is a cheap indexed query and results stay stable under writes. For a public SaaS API, cursors are the safer default.",
+        ],
+        bullets: [
+          "Sort on a unique, indexed key, or add a tiebreaker such as created_at plus id, so the cursor position is unambiguous.",
+          "Keep cursors opaque. AIP-158 says page tokens must not be user-parseable, notes that base64 encoding alone is not sufficient obfuscation, and says tokens must never grant authorization: check the tenant and permissions on every page request.",
+          "Return next_cursor (or a has_more flag) in the body, or a Link header ([RFC 8288](https://www.rfc-editor.org/rfc/rfc8288.html) web linking) with rel=next. GitHub's REST API, for example, [paginates with link headers](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api) and a per_page parameter.",
+          "Treat total counts as optional. Counting a large tenant's records on every request can cost more than the page itself.",
+          "Validate filter and sort fields against an allowlist, and document which combinations are indexed.",
+        ],
+      },
+      {
+        heading: "Idempotency: make retries safe",
+        paragraphs: [
+          "Networks fail after the server has done the work but before the client sees the response. The client's only option is to retry, so the API must make retries harmless. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) defines PUT, DELETE and the safe methods such as GET as idempotent: repeating an identical request has the same intended effect as sending it once. POST and PATCH are not idempotent by default, which is exactly where duplicate orders, double charges and repeated emails come from.",
+          "The common fix for POST is an idempotency key. Stripe's API, a widely copied example, lets the client send an [Idempotency-Key header](https://docs.stripe.com/api/idempotent_requests); it suggests V4 UUIDs, accepts keys up to 255 characters, compares the parameters of a retry with the original and returns an error if they differ, and allows keys to be removed after they are at least 24 hours old. The IETF is standardizing the header in an [Internet-Draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), which is still a draft, not an RFC.",
+        ],
+        ordered: true,
+        bullets: [
+          "Scope keys to the tenant and API key, so two customers using the same UUID cannot collide.",
+          "On first use, store the key, a hash of the request body and an in-progress status in the same transaction as the side effect, or make the side effect itself idempotent.",
+          "On a retry with the same key and body, return the stored status code and response instead of running the operation again.",
+          "On a retry with the same key and a different body, return an error; it is a client bug.",
+          "If the first request is still running, return 409 Conflict so the client backs off.",
+          "Expire keys after a documented window and say in the docs which endpoints accept them.",
+        ],
+      },
+      {
+        heading: "Error handling: one machine-readable format",
+        paragraphs: [
+          "Integrators write code against your errors, so they need structure, not prose. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html), which obsoletes the older RFC 7807, defines problem details for HTTP APIs: a JSON object served as application/problem+json with members such as type (a URI identifying the problem type), title, status, detail and instance, plus your own extension members. Adopting it means you do not have to invent an error envelope, and many frameworks already support it.",
+          "A useful SaaS error response for a validation failure might carry type https://api.example.com/problems/validation-error, title \"Request validation failed\", status 422, a detail sentence for humans, an errors array listing each invalid field and the rule it broke, and a request_id the customer can quote to your support team.",
+        ],
+        bullets: [
+          "Return every validation error in one response, not one per retry.",
+          "Make type (or your own error code) stable and documented; clients branch on it, so changing it is a breaking change.",
+          "Never return stack traces, SQL or internal hostnames. Log them server-side against the request ID.",
+          "Use 404 rather than 403 when revealing that a resource exists in another tenant would itself leak information.",
+        ],
+      },
+      {
+        heading: "API security best practices for multi-tenant SaaS",
+        paragraphs: [
+          "Most serious API incidents are authorization failures, not cryptography failures. The [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) ranks Broken Object Level Authorization first: endpoints that accept an object ID must check that the caller may access that specific object. In a multi-tenant SaaS, that check is the line between one customer's data and another's.",
+        ],
+        subsections: [
+          {
+            heading: "Multi-tenant REST API design: where the tenant comes from",
+            paragraphs: [
+              "Microsoft's guidance notes that a multitenant API must define how tenants are identified, through subdomains, paths, headers or tokens. Whatever the routing, the authoritative tenant should be derived from the authenticated credential (the API key or token), never from a path segment or header the client can change. If the URL also contains a tenant or workspace ID, verify it matches the credential, and apply the tenant filter in a shared data-access layer so a developer cannot forget it in one new endpoint. Add automated tests that call every endpoint with another tenant's IDs and expect 404.",
+            ],
+          },
+          {
+            heading: "Field-level and function-level authorization",
+            paragraphs: [
+              "OWASP's API3 (Broken Object Property Level Authorization) covers exposing fields a caller should not read and accepting fields a caller should not set (mass assignment). Microsoft recommends request and response models that expose only the fields in the contract rather than binding request bodies directly to database entities. API5 (Broken Function Level Authorization) covers admin operations reachable by regular users; keep admin endpoints separate and check roles on each one.",
+            ],
+          },
+          {
+            heading: "Authentication and transport",
+            paragraphs: [
+              "Serve the API over HTTPS only. Issue API keys per tenant with scopes, show them once, store only a hash, and support rotation and revocation without downtime. The OWASP cheat sheet cautions against relying on API keys alone for sensitive or high-value resources; for user-delegated access, use OAuth 2.0 and follow the current [OAuth 2.0 Security Best Current Practice (RFC 9700)](https://www.rfc-editor.org/rfc/rfc9700.html). If you handle health data, our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide covers the extra controls.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "API rate limiting best practices",
+        paragraphs: [
+          "OWASP's API4 (Unrestricted Resource Consumption) warns that unbounded requests lead to denial of service or higher operating costs, including paid downstream services such as email and SMS. In SaaS, rate limits also protect tenants from each other: one customer's runaway sync job should not slow everyone else down.",
+        ],
+        bullets: [
+          "Limit per API key and per tenant, and set separate, lower limits on expensive endpoints such as search, exports and anything that sends messages.",
+          "Return 429 Too Many Requests, defined in [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html), with a Retry-After header so well-behaved clients know when to come back.",
+          "Publish the limits for each plan so customers can design their integrations, and expose current usage so they can see a limit coming.",
+          "Cap page size, payload size, batch size and query complexity; a single request can be as expensive as a thousand small ones.",
+          "Watch for abuse of business flows (OWASP API6), such as automated sign-ups or bulk invitations, which rate limits alone may not catch.",
+        ],
+      },
+      {
+        heading: "Concurrency, long-running jobs and webhooks",
+        paragraphs: [
+          "Three patterns separate a SaaS API that works in a demo from one that holds up under real integrations: protecting records from concurrent edits, handling work that takes longer than a request should, and pushing events to customers reliably.",
+        ],
+        subsections: [
+          {
+            heading: "Prevent lost updates with ETag and If-Match",
+            paragraphs: [
+              "When two users edit the same record, the second save silently overwrites the first unless the API checks for it. Return an ETag on reads and require If-Match on updates. RFC 9110 defines 412 Precondition Failed for the case where the condition evaluates to false, which tells the client to re-read and merge rather than overwrite.",
+            ],
+          },
+          {
+            heading: "Use 202 Accepted for slow work",
+            paragraphs: [
+              "Exports, imports, bulk updates and AI processing should not hold an HTTP connection open. Microsoft recommends returning 202 Accepted with a Location header pointing to a status endpoint the client can poll, and returning 303 See Other from that endpoint with the new resource's location when the work is done. Our [serverless architecture](/insights/serverless-architecture-startups/) guide covers the queue and worker side of this pattern.",
+            ],
+          },
+          {
+            heading: "Treat webhooks as part of the API",
+            paragraphs: [
+              "Webhooks are how SaaS products push events to customers, and they need the same contract discipline as endpoints. Sign every delivery so receivers can verify it came from you. GitHub, for instance, sends an [HMAC SHA-256 signature](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) in the X-Hub-Signature-256 header, computed with a secret the receiver shares. Include an event ID so receivers can de-duplicate, deliver at least once with retries and backoff, version payloads like API responses, and give customers a delivery log with a resend button.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "OpenAPI, documentation and testing",
+        paragraphs: [
+          "Write the contract before the code. The [OpenAPI Specification](https://spec.openapis.org/oas/latest.html) gives you a machine-readable description of every path, parameter, schema and error, which you can lint for naming and pagination rules, use to generate reference docs and SDKs, and diff in CI to block accidental breaking changes. Contract tests then check that the running service matches the document.",
+          "Documentation should include a working example request and response for every endpoint, every error type with its meaning, rate limits per plan, the versioning and deprecation policy, and a changelog. Build API tests into the same pipeline as the rest of the product; our [test automation strategy](/insights/test-automation-strategy/) guide explains how to layer contract, integration and end-to-end tests. If you are still capturing requirements, list the integration use cases in your [software requirements specification](/insights/software-requirements-specification/) so the API is designed against them.",
+        ],
+      },
+      {
+        heading: "REST API design checklist for SaaS teams",
+        paragraphs: ["Use this list in design review before an endpoint ships to external customers."],
+        bullets: [
+          "Resource names are plural nouns, nesting is at most one level, and JSON field casing is consistent.",
+          "The endpoint appears in the OpenAPI document with examples, and the CI breaking-change check passes.",
+          "List endpoints have a default page size, a maximum, an opaque cursor and allowlisted filters and sorts.",
+          "Create and trigger endpoints accept an idempotency key; PUT and DELETE are idempotent.",
+          "Errors use application/problem+json with a stable type and a request ID.",
+          "The tenant comes from the credential; object-level and field-level authorization are tested with cross-tenant IDs.",
+          "Rate limits are defined per key, per tenant and per expensive endpoint, with 429 and Retry-After.",
+          "Updates that can collide use ETag and If-Match; slow work returns 202 with a status resource.",
+          "Webhooks are signed, carry an event ID and are versioned.",
+          "Version usage is logged per API key, and deprecations ship with Deprecation and Sunset headers plus direct notice.",
+        ],
+      },
+      {
+        heading: "Getting your SaaS API right the first time",
+        paragraphs: [
+          "None of these practices is exotic, but together they decide whether your API becomes a reason customers stay or a source of support tickets and security reviews. The cheapest moment to get them right is before the first external integration; the second cheapest is a planned v2 with a published migration path.",
+          "InSol Technologies designs and builds APIs as part of our [SaaS product development](/services/saas-products/) and [product engineering](/services/product-engineering/) work, with [cloud and DevOps](/services/cloud-devops/) for gateways, observability and deployment, and [quality engineering](/services/quality-engineering/) for contract and security testing. For a wider view of the product lifecycle, read our [SaaS product development](/insights/saas-product-development/) guide. If you want a second pair of eyes on an API before it goes public, [contact us](/contact/).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What are the most important REST API design best practices for SaaS?",
+        a: "Use plural resource nouns and standard HTTP methods, paginate every list from the start, make writes safe to retry with idempotency keys, return errors in one format such as RFC 9457 problem details, derive the tenant from the credential and check object-level authorization on every request, publish rate limits, and keep a written versioning and deprecation policy.",
+      },
+      {
+        q: "Should REST API endpoints be plural or singular?",
+        a: "Use plural nouns for collections, such as /customers and /customers/{id}. Microsoft's API design guidance recommends plural nouns for collection URIs, and it is the convention most developers expect. Whichever you choose, apply it consistently across the whole API.",
+      },
+      {
+        q: "Is POST idempotent?",
+        a: "No. RFC 9110 defines PUT, DELETE and safe methods such as GET as idempotent, but not POST. To make POST requests safe to retry, accept an idempotency key from the client, store the result of the first request and return that stored result for retries with the same key.",
+      },
+      {
+        q: "How do you version a REST API?",
+        a: "Choose one scheme, most often a major version in the URL path such as /v1, or a version header. Allow only additive changes within a version, release breaking changes as a new version, keep supported versions working, and announce retirements with Deprecation and Sunset headers and direct notice to affected customers.",
+      },
+      {
+        q: "Should I use offset or cursor pagination?",
+        a: "Offset pagination is fine for small admin lists where users jump to a page number. For public SaaS APIs and large or frequently changing collections, cursor pagination is usually better because each page is a cheap indexed query and results do not skip or repeat when records are added.",
+      },
+    ],
+  },
+  {
     slug: "ai-document-processing",
     title: "Intelligent Document Processing Pipeline: How to Build One That Works",
     description:
