@@ -2359,7 +2359,7 @@ export const insights: Insight[] = [
           {
             heading: "Where it often does not fit yet",
             paragraphs: [
-              "Long-running batch jobs, steady high baseline traffic that is cheaper on reserved compute, workloads that need specialized GPUs or custom kernels, and systems with hard real-time latency budgets can be poor fits for classic function runtimes. In those cases, containers on Cloud Run or Fargate, or a small always-on service fleet, may be the better first step. Our [cloud migration strategy](/insights/cloud-migration-strategy/) guide covers how to choose patterns when you are moving existing systems.",
+              "Long-running batch jobs, steady high baseline traffic that is cheaper on reserved compute, workloads that need specialized GPUs or custom kernels, and systems with hard real-time latency budgets can be poor fits for classic function runtimes. In those cases, containers on Cloud Run or Fargate, or a small always-on service fleet, may be the better first step. Our [cloud migration strategy](/insights/cloud-migration-strategy/) guide covers how to choose patterns when you are moving existing systems. If you already run containers on Kubernetes, our [Kubernetes cost optimization guide](/insights/kubernetes-cost-optimization/) shows where idle cluster spend usually hides.",
             ],
           },
         ],
@@ -3266,7 +3266,7 @@ export const insights: Insight[] = [
           {
             heading: "4. Choose native, cross-platform or web",
             paragraphs: [
-              "Native iOS and Android apps give the best access to device features such as location, offline storage, wallet passes and push notifications. Cross-platform frameworks let one team ship to both stores from a shared codebase. A responsive web app or progressive web app can be enough for booking flows that people mostly use once. Many travel businesses combine a fast web booking experience with a mobile app for travelers who return often. Our [mobile app development process](/insights/mobile-app-development-process/) guide explains this choice in more detail.",
+              "Native iOS and Android apps give the best access to device features such as location, offline storage, wallet passes and push notifications. Cross-platform frameworks let one team ship to both stores from a shared codebase; our [React Native vs Flutter comparison](/insights/react-native-vs-flutter/) covers how to choose between the two most common options. A responsive web app or progressive web app can be enough for booking flows that people mostly use once. Many travel businesses combine a fast web booking experience with a mobile app for travelers who return often. Our [mobile app development process](/insights/mobile-app-development-process/) guide explains this choice in more detail.",
             ],
           },
           {
@@ -5370,7 +5370,7 @@ export const insights: Insight[] = [
           {
             heading: "System design",
             paragraphs: [
-              "The technical design sets the data model, integrations, APIs, hosting approach, security controls and how environments will be separated. Decisions that are expensive to reverse, such as data ownership and identity, get settled here rather than mid-build.",
+              "The technical design sets the data model, integrations, APIs, hosting approach, security controls and how environments will be separated. Decisions that are expensive to reverse, such as data ownership and identity, get settled here rather than mid-build. If the product will expose an API to customers or partners, our [REST API design guide](/insights/rest-api-design-best-practices/) lists the conventions to agree at this stage.",
             ],
           },
         ],
@@ -5619,7 +5619,7 @@ export const insights: Insight[] = [
         heading: "Data model and API decisions that last",
         paragraphs: [
           "The data model is the hardest thing to change once customers depend on it. Give every record a stable identifier, keep tenant ownership explicit, and avoid encoding business rules in column names or free-text fields. Add audit fields (who changed what, and when) early, because enterprise customers and support teams will ask for that history.",
-          "Treat your public API and webhooks as contracts. Version them, document them, and avoid breaking changes without a deprecation period. Integrations built by customers and partners are part of what makes a SaaS product hard to replace, so they deserve the same care as the user interface.",
+          "Treat your public API and webhooks as contracts. Version them, document them, and avoid breaking changes without a deprecation period. Our guide to [REST API design best practices for SaaS](/insights/rest-api-design-best-practices/) covers versioning, pagination, idempotency and error formats in detail. Integrations built by customers and partners are part of what makes a SaaS product hard to replace, so they deserve the same care as the user interface.",
         ],
       },
       {
