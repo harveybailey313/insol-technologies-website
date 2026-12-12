@@ -2214,7 +2214,7 @@ export const insights: Insight[] = [
         heading: "What a software requirements specification is",
         paragraphs: [
           "A software requirements specification (SRS) is the document that describes what a software system must do and the conditions it must meet. It records the purpose of the product, who uses it, the functional requirements, the quality attributes such as performance and security, the external interfaces and the constraints the team has to respect. It describes what the software does, not how the code is written.",
-          "A good SRS gives business stakeholders, designers, engineers and testers one shared reference. It is the basis for estimates, contracts with a development partner, test cases and acceptance. The long-standing reference for SRS content was [IEEE 830-1998](https://standards.ieee.org/ieee/830/1222/), which is now superseded by [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html), the current international standard for requirements engineering. You do not need to follow either word for word, but both are useful checklists for what a complete specification covers.",
+          "A good SRS gives business stakeholders, designers, engineers and testers one shared reference. It is the basis for estimates, contracts with a development partner, test cases and acceptance; our guide to [software cost estimation techniques](/insights/software-cost-estimation/) shows how a complete specification narrows the estimate range. The long-standing reference for SRS content was [IEEE 830-1998](https://standards.ieee.org/ieee/830/1222/), which is now superseded by [ISO/IEC/IEEE 29148](https://www.iso.org/standard/72089.html), the current international standard for requirements engineering. You do not need to follow either word for word, but both are useful checklists for what a complete specification covers.",
         ],
       },
       {
@@ -4511,7 +4511,7 @@ export const insights: Insight[] = [
       {
         heading: "Step 1: Define the business problem first",
         paragraphs: [
-          "Start with a business outcome, not with a technology. \"We want to use AI\" is not a goal. \"Support agents spend too long searching internal documents to answer customer questions\" is a problem that can be measured and improved.",
+          "Start with a business outcome, not with a technology. \"We want to use AI\" is not a goal. \"Support agents spend too long searching internal documents to answer customer questions\" is a problem that can be measured and improved. Problems like that one are often solved with retrieval-augmented generation; our [RAG application development guide](/insights/rag-application-development/) explains how it works.",
         ],
         bullets: [
           "Describe the problem in plain business language and name the team that feels it.",
@@ -5260,7 +5260,7 @@ export const insights: Insight[] = [
       {
         heading: "What affects MVP cost and timeline",
         paragraphs: [
-          "There is no honest fixed price or duration for an MVP without a defined scope. These factors drive both.",
+          "There is no honest fixed price or duration for an MVP without a defined scope. These factors drive both. To turn a defined scope into a range you can defend, see our guide to [software development cost estimation techniques](/insights/software-cost-estimation/).",
         ],
         table: {
           headers: ["Factor", "Why it matters"],
@@ -5401,7 +5401,7 @@ export const insights: Insight[] = [
           {
             heading: "Replatform",
             paragraphs: [
-              "Replatforming keeps the core code but swaps selected components for managed cloud services. Typical examples are moving a self-managed database to a managed database service, putting the app in containers or replacing a file server with object storage. It is often the best balance between speed and benefit because it removes routine maintenance work without a rewrite.",
+              "Replatforming keeps the core code but swaps selected components for managed cloud services. Typical examples are moving a self-managed database to a managed database service, putting the app in containers or replacing a file server with object storage. It is often the best balance between speed and benefit because it removes routine maintenance work without a rewrite. If the database move also changes engines, our [database migration to PostgreSQL](/insights/database-migration-postgresql/) guide covers schema conversion, data validation and cutover.",
             ],
           },
           {
@@ -5582,7 +5582,7 @@ export const insights: Insight[] = [
         heading: "Stage 2: Strategize the roadmap and architecture",
         paragraphs: [
           "Strategy turns discovery findings into a plan. This is where the team weighs architecture options, decides what to build versus buy or integrate, sequences releases and names the main risks. The output is a roadmap that ties each release to an outcome, not a long feature list.",
-          "The most valuable decision here is usually the scope of the first release. A focused first release that real users can adopt beats a large launch that arrives late. If you are building a product for customers, our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/) covers the tenancy and identity choices that belong in this stage.",
+          "The most valuable decision here is usually the scope of the first release. A focused first release that real users can adopt beats a large launch that arrives late. If you are building a product for customers, our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/) covers the tenancy and identity choices that belong in this stage. To turn the first-release scope into a budget range, our guide to [software development cost estimation techniques](/insights/software-cost-estimation/) compares the methods.",
         ],
         bullets: [
           "Architecture options with trade-offs in cost, speed and long-term maintenance",
