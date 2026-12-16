@@ -47,6 +47,278 @@ export type Insight = {
 
 export const insights: Insight[] = [
   {
+    slug: "fhir-integration-guide",
+    title: "HL7 FHIR Integration Guide for Healthcare Apps",
+    description: "HL7 FHIR integration guide for healthcare apps: pick a pattern, map to US Core, add SMART on FHIR auth, connect to Epic, test with Inferno and go live.",
+    category: "Healthcare",
+    date: "2026-12-16",
+    seoTitle: "HL7 FHIR Integration Guide",
+    cover: "/insights/covers/fhir-integration-guide",
+    coverAlt: "Cover reading HL7 FHIR Integration Guide for Healthcare Apps, InSol Technologies",
+    relatedServices: ["enterprise-applications", "web-mobile-development", "product-engineering", "cloud-devops", "data-analytics", "quality-engineering"],
+    relatedIndustries: ["healthcare", "technology"],
+    body: [
+      {
+        heading: "What is FHIR integration?",
+        paragraphs: [
+          "This HL7 FHIR integration guide for healthcare apps covers the engineering work of connecting your product to EHRs, payers and other health systems through FHIR (Fast Healthcare Interoperability Resources), the API-focused standard maintained by HL7. FHIR integration means your app reads and sometimes writes clinical and administrative data as standard resources such as Patient, Observation and MedicationRequest, over a RESTful API, with access authorized by the health system rather than negotiated one interface at a time.",
+          "The Office of the National Coordinator for Health IT describes FHIR as an [API-focused standard built from modular components called resources](https://healthit.gov/interoperability/investments/fhir/). In practice, an integration is three problems at once: authorization (getting a token the hospital or payer will honor), data (understanding which profiles, codes and search parameters a server really supports) and operations (onboarding at each customer site, monitoring and keeping up with new versions). Most guides cover only the first. This one walks through all three.",
+        ],
+      },
+      {
+        heading: "FHIR vs HL7 v2: what changes for developers",
+        paragraphs: [
+          "Most hospitals still run HL7 version 2 interfaces between their internal systems, and that is not going away. FHIR changes the model for anything that sits outside those walls: patient apps, clinician tools, payer exchanges, analytics and AI services. The table shows the practical differences that affect how you build.",
+        ],
+        table: {
+          caption: "HL7 v2 messaging compared with HL7 FHIR APIs",
+          headers: ["Aspect", "HL7 v2", "HL7 FHIR"],
+          rows: [
+            ["Exchange model", "Event messages pushed between systems (for example an admission or a lab result)", "RESTful API: read, search, create, update; plus subscriptions and bulk export"],
+            ["Format", "Pipe-delimited segments, usually over an interface engine", "JSON or XML resources with formal media types (application/fhir+json)"],
+            ["Typical consumer", "Another clinical system inside the hospital network", "Web and mobile apps, payers, analytics platforms, other organizations"],
+            ["Authorization", "Network-level trust: VPN, IP allowlists, point-to-point agreements", "OAuth 2.0 with SMART on FHIR scopes, per app and per user or system"],
+            ["Variation", "Heavy local customization of segments and code tables", "Profiles and implementation guides (US Core in the US) constrain the base resources"],
+            ["Onboarding", "Interface project with each site's integration team", "App registration with the EHR vendor, then activation at each customer"],
+          ],
+        },
+      },
+      {
+        heading: "Choose your FHIR integration pattern first",
+        paragraphs: [
+          "The biggest early decision is not which library to use. It is which integration pattern fits your use case, because each one has a different authorization flow, approval process and failure mode. Most products end up using two or three of these.",
+        ],
+        table: {
+          caption: "FHIR integration patterns and when to use them",
+          headers: ["Pattern", "Use it when", "How access works", "Specification"],
+          rows: [
+            ["SMART on FHIR EHR launch", "A clinician opens your app from inside the EHR and expects the current patient in context", "EHR passes launch and iss parameters; OAuth authorization code flow with PKCE", "SMART App Launch"],
+            ["SMART on FHIR standalone launch", "A patient or clinician opens your app directly and picks a patient or signs in to a portal", "OAuth authorization code flow with PKCE, launch/patient scope", "SMART App Launch"],
+            ["Backend services", "A server needs data with no user present: sync jobs, care management, payer exchange", "client_credentials grant with a signed JWT client assertion", "SMART Backend Services"],
+            ["Bulk data export", "You need data for many patients: analytics, population health, quality reporting", "Asynchronous $export job, authorized with backend services", "FHIR Bulk Data Access"],
+            ["CDS Hooks", "You want to show decision support inside the clinician's workflow at a specific moment", "The EHR calls your service on hooks such as patient-view or order-sign and shows returned cards", "CDS Hooks"],
+            ["Subscriptions", "You need to react to changes instead of polling", "Server notifies a rest-hook or websocket endpoint when matching resources change", "FHIR Subscription"],
+            ["HL7 v2 to FHIR bridge", "The source system only emits v2 messages but your app consumes FHIR", "Integration layer translates v2 messages into FHIR resources", "HL7 V2-to-FHIR IG"],
+          ],
+        },
+      },
+      {
+        heading: "HL7 FHIR integration guide for healthcare apps: 10 steps",
+        paragraphs: [
+          "These steps apply whether you integrate with one hospital or build a product that will connect to many. The order matters: teams that start coding the OAuth flow before mapping their data usually discover in testing that the servers they need do not expose the fields they assumed.",
+        ],
+        subsections: [
+          {
+            heading: "1. Define the use case and the minimum data set",
+            paragraphs: [
+              "Write down who uses the app (patient, clinician, care manager, payer staff), where it launches, which data it reads, what it writes back and how fresh the data must be. Turn that into a list of FHIR resources and fields. A remote monitoring app might need Patient, Observation (vital signs), Condition and MedicationRequest, and write Observations back. Everything not on the list stays out of your scope request.",
+            ],
+          },
+          {
+            heading: "2. Map your data to US Core profiles",
+            paragraphs: [
+              "In the US, the [US Core Implementation Guide](https://hl7.org/fhir/us/core/) is the foundation for almost every other implementation guide. It defines the minimum constraints on FHIR R4 resources, which elements must be supported, which code systems apply and which searches servers must support. It is updated each year to track the US Core Data for Interoperability (USCDI). Map each field your app needs to a US Core profile and element, and note the code system (for example LOINC for observations). Fields outside US Core may still exist on some servers as vendor extensions, but you cannot count on them everywhere.",
+            ],
+          },
+          {
+            heading: "3. Discover what each server actually supports",
+            paragraphs: [
+              "Every FHIR server publishes a CapabilityStatement at [base]/metadata listing the resources, interactions and search parameters it supports, and SMART servers publish their authorization endpoints at [base]/.well-known/smart-configuration. Epic's [OAuth 2.0 tutorial](https://fhir.epic.com/Documentation?docId=oauth2tutorial) documents both endpoints and notes that the metadata response is XML unless you send an Accept header. Read these documents programmatically at runtime instead of hardcoding endpoints, because each customer has its own base URL.",
+            ],
+          },
+          {
+            heading: "4. Register the app with each EHR vendor",
+            paragraphs: [
+              "Registration is where your app gets client IDs and declares the APIs and scopes it will use. On Epic, [open.epic explains](https://open.epic.com/DeveloperResources) that most applications need an Epic-issued client ID obtained from open.epic; customers then request that the client ID be synced to their instance, and you mark the app ready for production use before customer testing. Oracle Health publishes its own [Millennium Platform API documentation](https://docs.oracle.com/en/industries/health/millennium-platform-apis/), covering FHIR R4 APIs, bulk data access and SMART application provisioning. Plan for a separate registration and review track per vendor.",
+            ],
+          },
+          {
+            heading: "5. Implement SMART on FHIR authorization",
+            paragraphs: [
+              "Use the SMART App Launch flow described in the next section for user-facing apps and SMART Backend Services for server-to-server access. Keep tokens on your server where possible, and decide early whether your app is a public client (browser or mobile code that cannot keep a secret) or a confidential client (a backend that can).",
+            ],
+          },
+          {
+            heading: "6. Build a robust FHIR API client",
+            paragraphs: [
+              "FHIR uses ordinary HTTP, so the client looks like any good REST client, with a few healthcare-specific details. Search results arrive as Bundles with paging links, so follow the next link rather than assuming one page holds everything. Resolve references (an Observation points to its Patient and Encounter) and use _include where the server supports it to avoid many round trips. The [FHIR R4 RESTful API](https://hl7.org/fhir/R4/http.html) requires the application/fhir+json media type and recommends ETag and If-Match headers to prevent lost updates when two clients edit the same resource. The same principles from our [REST API design best practices](/insights/rest-api-design-best-practices/) guide apply to your own internal APIs around the integration.",
+            ],
+          },
+          {
+            heading: "7. Decide what to store and how to normalize it",
+            paragraphs: [
+              "Some apps read live data on every view and store nothing; others keep a local copy for performance, analytics or offline use. If you store data, keep the FHIR resource ID, the source server, meta.lastUpdated and the profile it conformed to, so you can refresh, de-duplicate and trace every value back to its source. Data from different health systems uses different local codes and identifiers, so build a normalization layer rather than letting every screen handle variation. Storing patient data brings HIPAA obligations; our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide covers that side.",
+            ],
+          },
+          {
+            heading: "8. Plan write-back carefully",
+            paragraphs: [
+              "Writing data into an EHR, such as patient-reported vitals or a clinical note, usually gets more scrutiny from the health system than reading it. Request write scopes only for the workflows that need them. Use conditional create (the If-None-Exist header) so a retried request does not create duplicates, and handle rejections: the FHIR specification allows servers to refuse updates for integrity or business-rule reasons, usually with a 422 status. Note that the specification still marks conditional operations as trial use, so confirm support in the CapabilityStatement.",
+            ],
+          },
+          {
+            heading: "9. Test with validators, Inferno and vendor sandboxes",
+            paragraphs: [
+              "Test at three levels. Validate the resources you send and receive against the base specification and US Core profiles with the FHIR validator; the [FHIR validation page](https://hl7.org/fhir/R4/validation.html) explains what validation checks (structure, codes, invariants, profiles) and its limits. Use the open-source [Inferno test kits](https://inferno.healthit.gov/suites/onc_certification_g10) from ONC to exercise SMART launches, scopes, US Core searches and bulk export against a server. Then run your full flow in each EHR vendor's sandbox with synthetic patients, including expired tokens, denied scopes and patients with sparse data. Our [test automation strategy](/insights/test-automation-strategy/) guide shows how to keep these checks in CI.",
+            ],
+          },
+          {
+            heading: "10. Go live site by site and monitor",
+            paragraphs: [
+              "Each health system activates your app in its own environment, reviews your scopes and may configure data differently from the sandbox. Keep a per-site configuration record (base URL, client ID, enabled scopes, contacts), add monitoring for authorization failures, 4xx and 5xx responses and empty result sets, and retest before each EHR upgrade and each new US Core version you adopt.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "SMART on FHIR: launch flow and scopes",
+        paragraphs: [
+          "SMART on FHIR is the OAuth 2.0 profile that lets third-party apps connect to EHR data. The [SMART App Launch specification](https://hl7.org/fhir/smart-app-launch/app-launch.html) supports four use cases: patient apps that launch standalone or from a portal, and provider apps that launch standalone or from inside the EHR. An EHR launch works like this:",
+        ],
+        bullets: [
+          "The EHR opens your launch URL with two parameters: launch (an opaque context token) and iss (the FHIR server's base URL). Check iss against an allowlist of servers you expect; Epic's documentation recommends this to protect against phishing.",
+          "Your app fetches iss/.well-known/smart-configuration to find the authorization and token endpoints.",
+          "Your app redirects the browser to the authorization endpoint with the requested scopes, the launch value, a random state value and a PKCE code challenge. SMART requires every app to support PKCE, servers must support the S256 method, and the state value must be unpredictable, with at least 122 bits of entropy.",
+          "The authorization server returns an authorization code to your redirect URL, and your app checks that state matches.",
+          "Your app exchanges the code and the PKCE verifier for an access token, along with launch context such as the patient ID and, if requested, an ID token identifying the user.",
+          "Your app calls the FHIR API with the access token and uses a refresh token, if one was granted, to renew access.",
+        ],
+        ordered: true,
+        subsections: [
+          {
+            heading: "SMART on FHIR scopes: ask for the narrowest set",
+            paragraphs: [
+              "SMART version 2 scopes combine a context, a resource type and permissions. The letters c, r, u, d and s stand for create, read, update, delete and search, so patient/Observation.rs means read and search observations for the patient in context, and user/*.cruds means full access to everything the signed-in user can reach. The [scopes specification](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html) encourages clients to request only what they need and to avoid wildcards for convenience. Scopes never exceed the user's own permissions in the EHR. Other common scopes are launch, launch/patient, openid fhirUser and offline_access for a refresh token that outlives the session.",
+            ],
+          },
+          {
+            heading: "What SMART does not do",
+            paragraphs: [
+              "The specification is explicit that it does not synchronize patient context during a session (if the clinician switches charts, your app is not told; FHIRcast addresses that) and that HIPAA security mechanisms such as session time-out and audit logging are outside its scope. Your app still has to provide those.",
+            ],
+          },
+          {
+            heading: "Backend services for server-to-server access",
+            paragraphs: [
+              "When no user is present, [SMART Backend Services](https://hl7.org/fhir/smart-app-launch/backend-services.html) uses the OAuth client_credentials grant. Your server registers a public key and authenticates with a signed JWT client assertion instead of a shared secret, then receives a token with system scopes. Protect the private key in a key management service and rotate it on a schedule.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Epic FHIR API integration and Oracle Health (Cerner)",
+        paragraphs: [
+          "The standards are shared, but each EHR vendor runs its own developer program, review process and documentation. Budget time for both the code and the onboarding.",
+        ],
+        bullets: [
+          "Epic: register on open.epic and fhir.epic.com, where Epic's FHIR API documentation lists the supported resources and versions. Test with the non-production client ID against the sandbox, then customers sync your client ID into their environment. Epic's developer documentation also covers backend OAuth, bulk data access and CDS Hooks.",
+          "Oracle Health (formerly Cerner): the Millennium Platform documentation covers FHIR R4 APIs, bulk data, SMART application provisioning and public R4 endpoints for patient and provider apps.",
+          "Other EHRs and payers: most certified EHRs expose the same US Core and SMART capabilities because of federal certification rules, but endpoints, registration and supported extensions differ. Read each CapabilityStatement rather than assuming parity.",
+        ],
+      },
+      {
+        heading: "FHIR bulk data access for analytics and population health",
+        paragraphs: [
+          "Calling a patient-level API thousands of times is slow and puts load on the source system. The [FHIR Bulk Data Access specification](https://hl7.org/fhir/uv/bulkdata/STU2/export.html) defines an asynchronous export instead. You call $export at the system, Patient or Group/[id] level; the server answers 202 Accepted with a Content-Location polling URL; you poll and the server reports progress with X-Progress and Retry-After headers; when the job finishes you download files in newline-delimited JSON (application/fhir+ndjson), where each file holds resources of a single type. The _since parameter limits output to resources changed after a given time, which makes incremental loads possible. Bulk requests should be authorized with SMART Backend Services.",
+          "Exported NDJSON lands well in a data lake or warehouse, where it can feed reporting, quality measures and AI workloads. Our [data and analytics](/services/data-analytics/) team builds these pipelines, and our guide to an [intelligent document processing pipeline](/insights/ai-document-processing/) covers the unstructured documents that FHIR DocumentReference resources often point to.",
+        ],
+      },
+      {
+        heading: "HL7 v2 to FHIR mapping: bridging legacy interfaces",
+        paragraphs: [
+          "Many sources, such as lab systems, older practice management systems and departmental applications, only emit HL7 v2 messages. The common architecture is an integration layer that receives v2 messages, acknowledges them, translates each into FHIR resources and stores or forwards them to a FHIR server that your app reads. HL7 publishes the [HL7 Version 2 to FHIR implementation guide](https://hl7.org/fhir/uv/v2mappings/), which maps v2 segments, data types and vocabulary to FHIR R4 resources, including rules such as when PID data maps to Patient versus RelatedPerson.",
+        ],
+        bullets: [
+          "Treat the standard mapping as a starting point; HL7 notes that implementers are responsible for local variations in how each site uses v2.",
+          "Validate translated resources against your target profiles and route failures to an error queue instead of dropping them.",
+          "Resolve patient identifiers against a master patient index before creating new Patient resources, or you will create duplicates.",
+          "Keep the original message for audit and replay, so mapping fixes can be re-run over history.",
+        ],
+      },
+      {
+        heading: "US rules that shape FHIR API integration in 2026 and 2027",
+        paragraphs: [
+          "Federal rules are the reason most US EHRs and many payers now expose FHIR APIs, and they also fix which versions you can rely on.",
+        ],
+        table: {
+          caption: "Federal FHIR API requirements to know",
+          headers: ["Rule", "Who it applies to", "What it means for your integration"],
+          rows: [
+            ["ONC certification criterion 170.315(g)(10), standardized API", "Health IT developers certifying to the Base EHR definition", "Certified EHRs expose single-patient and multi-patient (bulk) read APIs using FHIR R4, US Core and SMART App Launch ([ONC API resource guide](https://onc-healthit.github.io/api-resource-guide/g10-criterion/))"],
+            ["HTI-1 final rule updates to (g)(10)", "Certified health IT modules", "Updated to US Core 6.1.0 (USCDI v3) and SMART App Launch 2.0.0 by December 31, 2025, and must revoke an app's access within 1 hour of a request ([HTI-1 key dates](https://healthit.gov/wp-content/uploads/2025/03/Overview-and-Key-Dates-2024_508.pdf))"],
+            ["CMS Interoperability and Prior Authorization final rule (CMS-0057-F)", "Medicare Advantage, Medicaid and CHIP programs and plans, QHP issuers on the federal exchanges", "Patient Access, Provider Access, Payer-to-Payer and Prior Authorization FHIR APIs, generally by January 1, 2027, with exact dates varying by payer type ([CMS fact sheet](https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f))"],
+          ],
+        },
+        subsections: [
+          {
+            heading: "Which FHIR versions to build against",
+            paragraphs: [
+              "Build on FHIR R4 (4.0.1). FHIR R5 has been published, but US Core is based on R4 and the ONC test kit tests against 4.0.1. HL7's current published releases are SMART App Launch 2.2.0, US Core 9.0.0 and Bulk Data STU 3, while certified systems may run earlier approved versions, so support SMART v1 and v2 scope syntax and handle more than one US Core version where your customers differ.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Reference FHIR integration architecture",
+        paragraphs: [
+          "A product that connects to many health systems usually ends up with the same building blocks. Keeping them separate makes it far easier to add a new EHR or payer later.",
+        ],
+        bullets: [
+          "Connection registry: per-site base URLs, client IDs, enabled scopes, FHIR and US Core versions, and contacts.",
+          "Auth service: SMART launch handling, token exchange and refresh, backend-services JWT signing, and encrypted token storage.",
+          "FHIR client layer: paging, retries with backoff, rate limiting, reference resolution and capability checks.",
+          "Normalization and terminology: maps local codes to standard ones and keeps provenance for every value.",
+          "Store or FHIR server: your own FHIR server or a managed cloud FHIR service if you keep data, plus a warehouse for bulk exports.",
+          "Event intake: subscriptions, CDS Hooks endpoints and the v2-to-FHIR bridge.",
+          "Observability: audit logs of who accessed what, per-site error dashboards and alerts on authorization failures.",
+        ],
+      },
+      {
+        heading: "Common FHIR integration mistakes",
+        paragraphs: ["Check for these before a pilot site goes live."],
+        bullets: [
+          "Hardcoding sandbox endpoints instead of discovering them from iss and smart-configuration.",
+          "Accepting any iss value, which lets an attacker point your app at a counterfeit server.",
+          "Requesting wildcard scopes and then stalling in each health system's security review.",
+          "Assuming every server supports every US Core search parameter or optional element.",
+          "Reading only the first page of a search Bundle.",
+          "Ignoring write-back duplicates on retries.",
+          "Treating a clean sandbox run as proof that production data will look the same.",
+          "Leaving audit logging, session time-out and token revocation to the EHR, when SMART leaves them to you.",
+        ],
+      },
+      {
+        heading: "How InSol Technologies helps with FHIR integration",
+        paragraphs: [
+          "InSol Technologies builds healthcare software for US organizations and product teams, from SMART on FHIR apps and backend integrations to bulk data pipelines and v2-to-FHIR bridges. Our [enterprise applications](/services/enterprise-applications/), [web and mobile development](/services/web-mobile-development/), [cloud and DevOps](/services/cloud-devops/) and [quality engineering](/services/quality-engineering/) teams work together on the integration, its infrastructure and its test suites. See our [healthcare](/industries/healthcare/) page for the wider picture.",
+          "If you are replacing older interfaces as part of a larger upgrade, our [legacy application modernization](/insights/legacy-application-modernization/) guide explains how to phase the work, and our guide to [software development cost estimation techniques](/insights/software-cost-estimation/) shows how we size integration projects. To scope your FHIR integration, [contact us](/contact/).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What is FHIR integration?",
+        a: "FHIR integration is connecting a healthcare application to EHRs, payers or other health systems using HL7 FHIR, so it can read and write standard resources such as Patient, Observation and MedicationRequest over a RESTful API, with access authorized through OAuth 2.0 and SMART on FHIR.",
+      },
+      {
+        q: "Is FHIR an API?",
+        a: "FHIR is a standard that includes a RESTful API specification, data models called resources, and formats such as JSON and XML. Each health system or vendor runs its own FHIR server that implements that API, so you integrate with many FHIR APIs that follow the same standard.",
+      },
+      {
+        q: "What is the difference between HL7 v2 and FHIR?",
+        a: "HL7 v2 sends pipe-delimited event messages between systems, usually inside a hospital network. FHIR exposes data as JSON or XML resources through a web API with OAuth-based authorization, which suits apps, payers and outside organizations. Most hospitals run both, often translating v2 messages into FHIR.",
+      },
+      {
+        q: "What is SMART on FHIR?",
+        a: "SMART on FHIR is an HL7 specification that profiles OAuth 2.0 so third-party apps can launch from inside or outside an EHR and get scoped access to FHIR data. It defines launch flows, PKCE, scopes such as patient/Observation.rs, and a backend services profile for server-to-server access.",
+      },
+      {
+        q: "How do you test a FHIR integration?",
+        a: "Validate resources against FHIR and US Core profiles with the FHIR validator, run ONC's open-source Inferno test kits for SMART launches, US Core searches and bulk export, then test the full flow in each EHR vendor's sandbox with synthetic patients and error cases before going live.",
+      },
+    ],
+  },
+  {
     slug: "software-cost-estimation",
     title: "Software Development Cost Estimation Techniques: A Practical Guide",
     description: "Software development cost estimation techniques compared: expert judgment, analogy, COCOMO II, function points, PERT and story points, with worked examples.",
