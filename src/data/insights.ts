@@ -759,7 +759,7 @@ export const insights: Insight[] = [
           {
             heading: "Authentication and transport",
             paragraphs: [
-              "Serve the API over HTTPS only. Issue API keys per tenant with scopes, show them once, store only a hash, and support rotation and revocation without downtime. The OWASP cheat sheet cautions against relying on API keys alone for sensitive or high-value resources; for user-delegated access, use OAuth 2.0 and follow the current [OAuth 2.0 Security Best Current Practice (RFC 9700)](https://www.rfc-editor.org/rfc/rfc9700.html). If you handle health data, our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide covers the extra controls.",
+              "Serve the API over HTTPS only. Issue API keys per tenant with scopes, show them once, store only a hash, and support rotation and revocation without downtime. The OWASP cheat sheet cautions against relying on API keys alone for sensitive or high-value resources; for user-delegated access, use OAuth 2.0 and follow the current [OAuth 2.0 Security Best Current Practice (RFC 9700)](https://www.rfc-editor.org/rfc/rfc9700.html). If you handle health data, our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide covers the extra controls, and our [HL7 FHIR integration guide](/insights/fhir-integration-guide/) covers SMART on FHIR scopes and EHR API patterns.",
             ],
           },
         ],
@@ -1025,7 +1025,7 @@ export const insights: Insight[] = [
         heading: "Security, privacy and compliance",
         paragraphs: [
           "Documents are often the most sensitive data a business holds: bank details, tax IDs, medical records, identity documents. Design the pipeline so that sensitive data is processed in approved locations, encrypted in storage and transit, visible only to the reviewers who need it, and deleted on a defined schedule.",
-          "In US healthcare, the [HHS guidance on HIPAA and cloud computing](https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html) states that a cloud service provider that creates, receives, maintains or transmits electronic protected health information for a covered entity is a business associate and needs a business associate agreement, even if it only stores encrypted data without the key. Apply that to every OCR, LLM and storage service in the pipeline. Our [HIPAA compliant app development guide](/insights/hipaa-compliant-app-development/) covers the wider safeguards, and our [healthcare](/industries/healthcare/) work follows them. For AI governance more broadly, the voluntary [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and its Generative AI Profile give a structure for mapping and managing these risks.",
+          "In US healthcare, the [HHS guidance on HIPAA and cloud computing](https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html) states that a cloud service provider that creates, receives, maintains or transmits electronic protected health information for a covered entity is a business associate and needs a business associate agreement, even if it only stores encrypted data without the key. Apply that to every OCR, LLM and storage service in the pipeline. Our [HIPAA compliant app development guide](/insights/hipaa-compliant-app-development/) covers the wider safeguards, our [HL7 FHIR integration guide](/insights/fhir-integration-guide/) covers writing extracted clinical data back into EHRs via FHIR APIs, and our [healthcare](/industries/healthcare/) work follows both. For AI governance more broadly, the voluntary [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and its Generative AI Profile give a structure for mapping and managing these risks.",
         ],
       },
       {
@@ -1369,7 +1369,7 @@ export const insights: Insight[] = [
       {
         heading: "Performance: does it matter for your startup?",
         paragraphs: [
-          "Performance debates often dominate React Native vs Flutter articles, but for most startup products, such as marketplaces, booking apps, internal tools, fintech dashboards and health or fitness trackers, both frameworks are fast enough when the app is built well. Slow screens are far more often caused by heavy network calls, unoptimized lists, large images or poor state management than by the framework itself.",
+          "Performance debates often dominate React Native vs Flutter articles, but for most startup products, such as marketplaces, booking apps (see our [travel app development](/insights/travel-app-development/) guide for GDS, itinerary and offline patterns), internal tools, fintech dashboards and health or fitness trackers, both frameworks are fast enough when the app is built well. Slow screens are far more often caused by heavy network calls, unoptimized lists, large images or poor state management than by the framework itself.",
           "Performance becomes a deciding factor in a narrower set of cases:",
         ],
         bullets: [
@@ -4185,7 +4185,7 @@ export const insights: Insight[] = [
           {
             heading: "2. Map every place PHI goes",
             paragraphs: [
-              "Draw a data flow diagram that shows where PHI is collected, processed, stored, transmitted, displayed and deleted. Include the less obvious paths: application logs, error trackers, analytics tools, push notifications, email and SMS, support tickets, file uploads, backups, test environments and any AI or third-party APIs. This map is the foundation of your risk analysis and of your vendor list.",
+              "Draw a data flow diagram that shows where PHI is collected, processed, stored, transmitted, displayed and deleted. Include the less obvious paths: application logs, error trackers, analytics tools, push notifications, email and SMS, support tickets, file uploads, backups, test environments and any AI or third-party APIs. This map is the foundation of your risk analysis and of your vendor list. When that data flow connects to hospital EHRs via HL7 or SMART on FHIR, see our [HL7 FHIR integration guide](/insights/fhir-integration-guide/) for scopes, launch flows and testing.",
               "Apply data minimization while you map. Every field you do not collect is one you never have to protect, so ask whether each piece of PHI is truly needed for the feature.",
             ],
           },
@@ -4505,7 +4505,7 @@ export const insights: Insight[] = [
       {
         heading: "Legacy modernization by industry",
         paragraphs: [
-          "In [healthcare](/industries/healthcare/), modernization often focuses on scheduling, billing and patient-facing systems that need secure integration with health record platforms, with strict access control, audit trails and privacy rules throughout. [Ecommerce](/industries/ecommerce/) businesses commonly modernize order management, inventory and storefront back ends so they can handle peak trading and connect new sales channels; our [ecommerce website development](/insights/ecommerce-website-development/) guide covers the platform choices involved. In [travel and hospitality](/industries/travel-hospitality/), reservation, property and distribution systems are frequent candidates because they must exchange data in real time with many partners. [Technology companies](/industries/technology/) often modernize an early product codebase into a cleaner, multi-tenant design, which links to the choices in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
+          "In [healthcare](/industries/healthcare/), modernization often focuses on scheduling, billing and patient-facing systems that need secure integration with health record platforms, with strict access control, audit trails and privacy rules throughout. [Ecommerce](/industries/ecommerce/) businesses commonly modernize order management, inventory and storefront back ends so they can handle peak trading and connect new sales channels; our [ecommerce website development](/insights/ecommerce-website-development/) guide covers the platform choices involved, and our [B2B ecommerce website development](/insights/b2b-ecommerce-website-development/) guide covers wholesale pricing, accounts and ERP-connected portals. In [travel and hospitality](/industries/travel-hospitality/), reservation, property and distribution systems are frequent candidates because they must exchange data in real time with many partners. [Technology companies](/industries/technology/) often modernize an early product codebase into a cleaner, multi-tenant design, which links to the choices in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
         ],
       },
       {
