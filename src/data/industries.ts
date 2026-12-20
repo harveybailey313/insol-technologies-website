@@ -6,6 +6,8 @@ export type Industry = {
   opportunity: string;
   capability: string;
   metaTitle: string;
+  /** Full <title> used as-is (layout template not appended). */
+  absoluteMetaTitle?: string;
   metaDescription: string;
   heroSupport: string;
   relatedServiceSlugs: string[];
@@ -64,6 +66,7 @@ export const industries: Industry[] = [
     capability:
       "Web & mobile, integrations, cloud scale, analytics, and automation across the order lifecycle.",
     metaTitle: "Ecommerce Software Development",
+    absoluteMetaTitle: "Ecommerce Software Development & Solutions | InSol",
     metaDescription:
       "Ecommerce technology and retail digital platforms — web and mobile, integrations, cloud scale, analytics, and automation across the order lifecycle.",
     heroSupport:

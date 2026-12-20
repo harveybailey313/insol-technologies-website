@@ -15,7 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const industry = getIndustry(slug);
   if (!industry) return {};
   return pageMetadata({
-    title: stripBrandSuffix(industry.metaTitle),
+    title: industry.absoluteMetaTitle
+      ? { absolute: industry.absoluteMetaTitle }
+      : stripBrandSuffix(industry.metaTitle),
     description: industry.metaDescription,
     path: `/industries/${industry.slug}`,
   });

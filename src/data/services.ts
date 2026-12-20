@@ -135,7 +135,7 @@ export const services: Service[] = [
     h1: "Custom software development and product engineering built to last",
     metaTitle: "Custom Software & Product Engineering",
     metaDescription:
-      "Custom software development and product engineering from InSol Technologies: platforms and business applications built for scale, reliability, and growth.",
+      "Custom software development for US and global businesses: discovery, architecture, build, QA and launch by one product engineering team. See how we work.",
     heroImageAlt: "Custom software development and product engineering at InSol Technologies",
     howWeWorkNote: "How our product engineering process works",
     heroSupport:
