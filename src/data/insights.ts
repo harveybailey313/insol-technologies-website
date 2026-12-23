@@ -47,6 +47,290 @@ export type Insight = {
 
 export const insights: Insight[] = [
   {
+    slug: "soc-2-compliance-startups",
+    title: "SOC 2 Compliance Checklist for SaaS Startups",
+    description: "SOC 2 compliance checklist for SaaS startups: define scope, map Trust Services Criteria to engineering controls, automate evidence, and plan Type 1 vs Type 2.",
+    category: "SaaS",
+    date: "2026-12-23",
+    seoTitle: "SOC 2 Compliance Checklist for SaaS",
+    cover: "/insights/covers/soc-2-compliance-startups",
+    coverAlt: "Cover reading SOC 2 Compliance Checklist for SaaS Startups, InSol Technologies",
+    relatedServices: ["saas-products", "cloud-devops", "quality-engineering", "product-engineering"],
+    relatedIndustries: ["technology"],
+    body: [
+      {
+        heading: "What is SOC 2 compliance?",
+        paragraphs: [
+          "This SOC 2 compliance checklist for SaaS startups is written for the engineers and founders who have to do the work, not only for the person who fills in the questionnaire. If a larger customer has asked for your SOC 2 report and your team is trying to work out what that means in code, cloud accounts and pull requests, start here.",
+          "SOC 2 is a report, not a certificate. The [AICPA describes SOC](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2) as a suite of service offerings that CPAs may provide in connection with system-level controls of a service organization, producing assurance reports that help users assess the risks of outsourcing services. A SOC 2 examination looks at the controls of a service organization relevant to Security, Availability, Processing Integrity, Confidentiality or Privacy. [Google Cloud's SOC 2 page](https://cloud.google.com/security/compliance/soc-2) describes it as a report based on SSAE 18 that evaluates a service organization's controls against those Trust Services Criteria.",
+          "There are two types of report. A Type 1 report covers management's description of the system and the suitability of the design of controls. A Type 2 report covers the description and the suitability of the design and operating effectiveness of controls, which means it looks at how the controls worked over a period. In short, what is SOC 2 compliance in practice? It is having controls that meet the criteria, running them consistently, and being able to show an independent CPA firm the evidence.",
+        ],
+      },
+      {
+        heading: "SOC 2 compliance for startups: when it comes up and what buyers ask for",
+        paragraphs: [
+          "For SOC 2 compliance for startups, the trigger is usually commercial. A prospect's security team sends a questionnaire, procurement asks for an independent report, or a contract makes one a condition of signing. Buyers use the report to assess the risk of outsourcing to you, which is the purpose the AICPA describes for SOC assurance reports.",
+          "Before you plan anything, ask the customers who are asking for the report three questions:",
+        ],
+        bullets: [
+          "Do they need a Type 1 report, a Type 2 report, or will a Type 1 do for now while a Type 2 period runs?",
+          "Which Trust Services Criteria do they expect? Some buyers also ask about Availability or Confidentiality.",
+          "By when do they need it, and will they accept a readiness letter or a Type 1 in the meantime?",
+        ],
+      },
+      {
+        heading: "SOC 2 type 1 vs type 2: which report to plan for",
+        paragraphs: [
+          "The SOC 2 type 1 vs type 2 decision shapes your timeline more than any other choice, because a Type 2 report needs your controls to operate over a period before the auditor can test them.",
+        ],
+        table: {
+          caption: "SOC 2 Type 1 vs Type 2 for a SaaS startup",
+          headers: ["Question", "Type 1", "Type 2"],
+          rows: [
+            ["What does the auditor report on?", "Management's description of the system and the suitability of the design of controls", "The description and the suitability of the design and operating effectiveness of controls"],
+            ["Time covered", "A point in time (as of a specified date)", "A period of time agreed with your auditor"],
+            ["Evidence you need", "Policies, configurations and records showing controls are designed and in place on that date", "Samples from across the period: reviews, approvals, tickets, logs and test results"],
+            ["Typical use", "Showing progress to a customer while controls build an operating history", "The report many enterprise security reviews ask for"],
+            ["Main risk", "Controls designed on paper but never operated", "Starting the period before every control is actually running"],
+          ],
+        },
+        subsections: [
+          {
+            heading: "Can you skip Type 1 and go straight to Type 2?",
+            paragraphs: [
+              "Yes, Type 1 is not a prerequisite for Type 2. Some teams go straight to Type 2 when their controls already run reliably and their buyers will wait for the period to finish. Others take a Type 1 first so they have something to share while the Type 2 period runs. Either way, the engineering work is the same: the controls have to be real, enforced and evidenced.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "SOC 2 compliance checklist for SaaS startups",
+        paragraphs: [
+          "Work through these steps in order. The early steps decide the size of everything that follows, and skipping them is how teams end up rewriting policies or re-collecting evidence late.",
+        ],
+        ordered: true,
+        bullets: [
+          "Confirm what your customers are asking for: report type, criteria and timing.",
+          "Choose the Trust Services Criteria in scope, with Security as the baseline.",
+          "Define the system boundary: product, cloud accounts, identity provider, repositories, CI/CD, support tools and the people who operate them.",
+          "List your subservice organizations, such as your cloud provider, and collect their SOC 2 reports.",
+          "Name one owner for the program and an owner for every control.",
+          "Run a risk assessment and a gap assessment against the criteria.",
+          "Write policies that describe what you actually do, have leadership approve them, and have staff acknowledge them.",
+          "Implement the engineering controls: access, change management, logging, vulnerability management, backups and incident response.",
+          "Decide what evidence each control produces, where it is stored and how often it is collected.",
+          "Run a SOC 2 readiness assessment, fix the findings, then start the audit or the Type 2 period.",
+          "Keep the controls running after the report, because the next period starts where the last one ended.",
+        ],
+      },
+      {
+        heading: "Set the SOC 2 scope: systems, people, criteria and subprocessors",
+        paragraphs: [
+          "Scope is where early-stage teams most often get it wrong in both directions. Too wide, and you pull in internal tools that never touch customer data. Too narrow, and you leave out the CI system that deploys to production or the support tool that can read customer records.",
+        ],
+        subsections: [
+          {
+            heading: "Draw the system boundary",
+            paragraphs: [
+              "List everything that stores, processes, transmits or can access customer data, and everything that can change the systems that do. For a typical SaaS product that includes:",
+            ],
+            bullets: [
+              "The production application, APIs, databases, object storage, queues and background workers.",
+              "Cloud accounts and projects, including networking, key management and logging services.",
+              "The identity provider, and every tool that uses it for single sign-on.",
+              "Source code repositories and the CI/CD pipelines that build and deploy.",
+              "Support, admin and analytics tools that can view or export customer data.",
+              "Laptops used by people with access to production or customer data.",
+              "The people: employees and contractors with access to any of the above.",
+            ],
+          },
+          {
+            heading: "Choose the Trust Services Criteria",
+            paragraphs: [
+              "The [AICPA's 2017 Trust Services Criteria (with revised points of focus, 2022)](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) set out criteria for Security, Availability, Processing Integrity, Confidentiality and Privacy. Security is the baseline for a SOC 2 report, and its criteria are commonly called the common criteria. Many SaaS startups start with Security and add another category when customers ask for it, because each added category brings more controls and evidence. The AICPA has published exposure drafts of proposed 2027 criteria, so confirm with your auditor which version applies to your engagement.",
+            ],
+          },
+          {
+            heading: "Account for subservice organizations and shared responsibility",
+            paragraphs: [
+              "If you run on a cloud provider, that provider is usually a subservice organization. Its own report covers its controls, not yours. The [AWS shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/) splits security into security of the cloud, which AWS handles, and security in the cloud, which the customer handles. Physical and environmental controls are inherited from AWS, while patching guest operating systems, configuring databases and applications, and training your own staff stay with you. For services such as Amazon S3, customers are responsible for managing their data, including encryption options, classifying assets and using IAM to apply permissions.",
+              "Your cloud provider's report is useful evidence for the controls it covers. AWS makes its [SOC 2 report available to customers through AWS Artifact](https://aws.amazon.com/compliance/soc-faqs/), and Google Cloud provides its reports through Compliance Reports Manager. Keep the current report for each subservice organization on file and review it on a schedule.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "SOC 2 compliance checklist template: columns and how to use it",
+        paragraphs: [
+          "A SOC 2 compliance checklist template works best as a control matrix: one row per control, with enough columns that anyone can see what the control is, who owns it, how it is implemented and what proves it. Start with these columns:",
+        ],
+        table: {
+          caption: "Suggested columns for a SOC 2 compliance checklist template",
+          headers: ["Column", "What to record", "Example"],
+          rows: [
+            ["Control ID", "Your own reference for the control", "CM-01"],
+            ["Criteria", "The Trust Services Criteria the control supports", "Change management (Security)"],
+            ["Control", "What the control does, in one sentence", "Changes to production require a reviewed and approved pull request"],
+            ["Owner", "The person accountable for the control operating", "Engineering lead"],
+            ["Implementation", "Where and how the control is enforced", "Branch protection on the default branch with required reviews"],
+            ["Evidence", "The record that shows the control operated", "Branch protection settings export; sample of merged pull requests with approvals"],
+            ["Frequency", "How often the control runs or is reviewed", "Every change; settings reviewed quarterly"],
+            ["Status and gaps", "Implemented, partial or missing, with the fix and due date", "Partial: admins can bypass; fix planned"],
+          ],
+        },
+        subsections: [
+          {
+            heading: "How to use the template",
+            paragraphs: [
+              "Fill in one row for every control you rely on, then check the matrix from the criteria side: for each criterion in scope, is there at least one control, and does each control have evidence you could actually produce months later? Mark gaps honestly. A control that exists but leaves no record is a gap, even if everyone follows it.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Map the Trust Services Criteria to engineering controls and evidence",
+        paragraphs: [
+          "What is required for SOC 2 compliance is not a fixed list of products. The criteria describe outcomes, and you choose controls that meet them. The table below maps common criteria areas to engineering controls a SaaS team can implement and to the evidence those controls naturally produce. Treat the mapping as a starting point and agree the final control set with your auditor.",
+        ],
+        table: {
+          caption: "Criteria areas mapped to engineering controls and evidence",
+          headers: ["Criteria area", "Engineering control", "Evidence it produces"],
+          rows: [
+            ["Control environment and communication", "Security responsibilities assigned; policies approved and acknowledged", "Org chart, policy approval records, acknowledgement logs"],
+            ["Risk assessment", "Documented risk assessment covering systems, vendors and changes", "Risk register with owners, treatment decisions and review dates"],
+            ["Logical access", "SSO with MFA, least-privilege roles, joiner-mover-leaver process, periodic access reviews", "Identity provider settings, offboarding tickets, signed access review records"],
+            ["System operations", "Centralized logging, alerting, vulnerability scanning, incident response", "Log configuration, alert records, scan reports, incident tickets, tabletop notes"],
+            ["Change management", "Reviewed pull requests, required status checks, pipeline-only deployments", "Branch protection settings, merged pull requests with approvals, deployment logs"],
+            ["Risk mitigation", "Vendor review, business continuity and disaster recovery planning", "Vendor inventory, subprocessor SOC 2 reports, continuity test records"],
+            ["Availability (if in scope)", "Capacity monitoring, automated backups, tested restores", "Monitoring configuration, backup settings, restore test results"],
+            ["Confidentiality (if in scope)", "Data classification, encryption, retention and secure disposal", "Classification scheme, encryption configuration, deletion records"],
+          ],
+        },
+      },
+      {
+        heading: "Build controls into CI/CD and cloud infrastructure",
+        paragraphs: [
+          "The most reliable controls are the ones the platform enforces, because they run the same way every time and leave a record without anyone taking screenshots. Our [cloud and DevOps](/services/cloud-devops/) work treats this as part of delivery, and the same habits appear in our guide to [DevOps practices that reduce release risk](/insights/cloud-devops-habits-that-reduce-release-risk/).",
+        ],
+        subsections: [
+          {
+            heading: "Change management: make the pipeline the only path to production",
+            paragraphs: [
+              "Change management is where auditors look closely at engineering. On GitHub, [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) can require pull request reviews before merging and require status checks before merging. Two details matter for evidence. By default, branch protection restrictions do not apply to people with admin permissions, although you can apply them to administrators too. And you can dismiss stale approvals when new commits change the diff, so an approval cannot carry over to code nobody reviewed.",
+            ],
+            bullets: [
+              "Require at least one approving review from someone other than the author, and dismiss stale approvals on new commits.",
+              "Require status checks: tests, linting, dependency scanning and secret scanning.",
+              "Apply the rules to administrators, or record and review any bypass.",
+              "Deploy to production only from the pipeline, with deployment approvals for protected environments.",
+              "Manage infrastructure as code, so cloud changes go through the same review as application code.",
+              "Document an emergency change process, including how emergency changes are reviewed afterwards.",
+            ],
+          },
+          {
+            heading: "Identity and access: SSO, MFA and offboarding that leaves a trail",
+            paragraphs: [
+              "Put production systems, cloud consoles, code hosting and internal tools behind one identity provider with MFA enforced. Give people access through groups and roles rather than one-off grants, keep standing production admin access to a minimum, and use separate or time-bound elevation for administrative work. Write down the joiner, mover and leaver process, and trigger offboarding from the HR record so a departure cannot be missed. Then review access to production and sensitive systems on the schedule your policy sets, and keep the reviewer's sign-off and the changes made.",
+            ],
+          },
+          {
+            heading: "Logging, monitoring and incident response",
+            paragraphs: [
+              "Turn on cloud audit logging in every in-scope account, send logs to a central store with retention that matches your policy, and alert on high-risk events such as root or owner account sign-ins, MFA being disabled, security group changes and audit logging being turned off. Route alerts to a person, and keep a record of each alert and how it was handled. Write an incident response plan with roles, severity levels and customer communication steps, and exercise it. [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) gives incident response recommendations aligned with the NIST Cybersecurity Framework 2.0, aimed at preparing for incidents and improving detection, response and recovery.",
+            ],
+          },
+          {
+            heading: "Secrets, vulnerabilities and secure development",
+            paragraphs: [
+              "Keep secrets in a secrets manager rather than in code, environment files or chat. [GitHub secret scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning) scans the entire Git history on all branches for hardcoded credentials such as API keys, passwords and tokens, and GitHub advises rotating an affected credential immediately when an alert arrives. Scan dependencies, container images and infrastructure on a schedule, set fix deadlines by severity in your vulnerability management policy, and track remediation in tickets.",
+              "For application security, the [OWASP Application Security Verification Standard](https://asvs.owasp.org/) provides a basis for testing web application technical security controls and gives developers a list of requirements for secure development. The [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) is a core set of secure software development practices that can be integrated into any SDLC. Multi-tenant products should also test tenant isolation directly, with automated tests that try to read another tenant's data; our guides to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/) and [REST API design best practices for SaaS](/insights/rest-api-design-best-practices/) cover the design side. Our [quality engineering](/services/quality-engineering/) team builds these checks into the release process, as described in our [test automation strategy](/insights/test-automation-strategy/) guide.",
+            ],
+          },
+          {
+            heading: "Backups, restores and availability",
+            paragraphs: [
+              "Automate encrypted backups of production data, and test a restore into an isolated environment on the schedule your policy sets. A backup that has never been restored is not evidence that you can recover. Record how long the restore took and whether the data was complete. If Availability is in scope, add capacity monitoring and documented recovery objectives. Our [cloud disaster recovery plan](/insights/cloud-disaster-recovery-plan/) guide walks through setting those objectives and testing them.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "SOC 2 compliance software for startups: what automation helps with",
+        paragraphs: [
+          "SOC 2 compliance software for startups usually connects to your cloud provider, identity provider, code hosting, device management and HR system. It can collect configuration evidence on a schedule, track which controls are passing or failing, chase policy acknowledgements and training, and organize evidence by control for the auditor.",
+          "It does not decide your scope, write policies that match how your team really works, design tenant isolation, or fix a cloud configuration. It also cannot make a control operate if nobody owns it. Use automation to reduce evidence collection work, and keep engineering ownership of the controls themselves. Whatever you use, check that its automated tests match your actual controls rather than generic defaults.",
+        ],
+      },
+      {
+        heading: "Run a SOC 2 readiness assessment before the audit",
+        paragraphs: [
+          "A SOC 2 readiness assessment is a dry run. You, or an independent party, test each control the way the auditor will, before the audit or the Type 2 period begins. The goal is to find gaps while you can still fix them without them appearing in a report.",
+        ],
+        ordered: true,
+        bullets: [
+          "Walk through the control matrix criterion by criterion and ask what you would show an auditor.",
+          "Pull samples yourself: recent merged pull requests, offboarding tickets, access reviews, alert records and restore tests.",
+          "Check that configurations enforce what the policies say, including admin bypass settings.",
+          "Sort findings into three groups: control missing, control not operating consistently, or control operating but no evidence.",
+          "Fix the findings, update the policies if they overpromise, and only then agree the audit date or Type 2 period start with your auditor.",
+        ],
+      },
+      {
+        heading: "Common SOC 2 failure points for early-stage SaaS teams",
+        paragraphs: [
+          "These are the problems that tend to show up when a small team built its infrastructure quickly:",
+        ],
+        bullets: [
+          "Policies that promise more than the team does, such as daily log reviews nobody performs.",
+          "Administrators who can bypass branch protection, so changes can reach production without review.",
+          "Cloud changes made in the console that never went through code review.",
+          "Former employees or contractors whose access stayed active after they left.",
+          "Shared accounts or long-lived access keys that make it impossible to tell who did what.",
+          "CI/CD, support tools or analytics platforms left out of scope even though they can reach production or customer data.",
+          "Backups that exist but have never been restored.",
+          "Evidence collected as screenshots at the end, which cannot show what happened earlier in the period.",
+          "Starting a Type 2 period before every in-scope control is operating.",
+        ],
+      },
+      {
+        heading: "How long does SOC 2 take, and what happens after the report?",
+        paragraphs: [
+          "How long does SOC 2 take depends mostly on how many controls already exist and run reliably when you start, and on the report type. Readiness work takes as long as it takes to close your gaps. A Type 1 report can follow once controls are designed and in place. A Type 2 report adds an observation period, whose length you agree with your auditor, plus fieldwork and reporting. Be wary of anyone who promises a fixed date before seeing your environment.",
+          "After the report, the work continues. Share the report with customers under appropriate terms, keep the evidence cadence running, and plan the next period so there is no gap. Customers sometimes ask about the time since the last report period; [Google Cloud describes bridge letters](https://cloud.google.com/security/compliance/soc-2) as management attestations intended to bridge the gap from the end date of a SOC report to the customer's period end date. If you serve healthcare customers, our [HIPAA compliant app development](/insights/hipaa-compliant-app-development/) guide covers the safeguards those buyers will also ask about.",
+        ],
+      },
+      {
+        heading: "How InSol Technologies helps with SOC 2 readiness",
+        paragraphs: [
+          "InSol Technologies builds and runs software for SaaS and technology companies, including the cloud infrastructure, CI/CD pipelines, access controls, logging and automated tests that a SOC 2 program depends on. Our [SaaS product development](/services/saas-products/), [product engineering](/services/product-engineering/), [cloud and DevOps](/services/cloud-devops/) and [quality engineering](/services/quality-engineering/) teams can help you map controls to your architecture and make evidence a by-product of normal delivery. The SOC 2 examination itself is performed by an independent CPA firm. See our [technology](/industries/technology/) page for more.",
+          "To review your SOC 2 readiness from an engineering perspective, [contact us](/contact/).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What is SOC 2 compliance?",
+        a: "SOC 2 compliance means a service organization has controls that meet the AICPA Trust Services Criteria and can show that to an independent CPA firm, which issues a SOC 2 report. It is a report on controls relevant to security, availability, processing integrity, confidentiality or privacy, not a certificate.",
+      },
+      {
+        q: "What is required for SOC 2 compliance?",
+        a: "There is no fixed product list. You define the system in scope, choose the Trust Services Criteria, and design and operate controls that meet them, such as access control, change management, logging, vulnerability management, incident response and vendor management. You then keep evidence that those controls are designed well and, for a Type 2 report, operated effectively over the period.",
+      },
+      {
+        q: "SOC 2 type 1 vs type 2: what is the difference?",
+        a: "A Type 1 report covers management's description of the system and the suitability of the design of controls at a point in time. A Type 2 report also covers operating effectiveness over a period, so it relies on samples of evidence from across that period.",
+      },
+      {
+        q: "How long does SOC 2 take for a startup?",
+        a: "It depends on how mature your controls are when you start and on the report type. Readiness takes as long as closing your gaps takes. A Type 1 can follow once controls are in place, while a Type 2 adds an observation period agreed with your auditor, plus fieldwork and reporting.",
+      },
+      {
+        q: "Does SOC 2 require a penetration test?",
+        a: "The Trust Services Criteria do not prescribe a specific penetration test. Many auditors and enterprise customers nevertheless expect independent security testing and evidence that findings were fixed, so plan for a scoped test and track remediation.",
+      },
+    ],
+  },
+  {
     slug: "fhir-integration-guide",
     title: "HL7 FHIR Integration Guide for Healthcare Apps",
     description: "HL7 FHIR integration guide for healthcare apps: pick a pattern, map to US Core, add SMART on FHIR auth, connect to Epic, test with Inferno and go live.",
