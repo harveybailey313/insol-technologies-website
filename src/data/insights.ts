@@ -182,7 +182,7 @@ export const insights: Insight[] = [
           {
             heading: "How to use the template",
             paragraphs: [
-              "Fill in one row for every control you rely on, then check the matrix from the criteria side: for each criterion in scope, is there at least one control, and does each control have evidence you could actually produce months later? Mark gaps honestly. A control that exists but leaves no record is a gap, even if everyone follows it.",
+              "Fill in one row for every control you rely on, then check the matrix from the criteria side: for each criterion in scope, is there at least one control, and does each control have evidence you could actually produce months later? Mark gaps honestly. A control that exists but leaves no record is a gap, even if everyone follows it. If your startup does not yet have a dedicated security or engineering leader to own that remediation plan, see our guide on [when to hire a fractional CTO](/insights/fractional-cto-startups/).",
             ],
           },
         ],
@@ -1051,7 +1051,7 @@ export const insights: Insight[] = [
       {
         heading: "API rate limiting best practices",
         paragraphs: [
-          "OWASP's API4 (Unrestricted Resource Consumption) warns that unbounded requests lead to denial of service or higher operating costs, including paid downstream services such as email and SMS. In SaaS, rate limits also protect tenants from each other: one customer's runaway sync job should not slow everyone else down.",
+          "OWASP's API4 (Unrestricted Resource Consumption) warns that unbounded requests lead to denial of service or higher operating costs, including paid downstream services such as email and SMS. In SaaS, rate limits also protect tenants from each other and support the availability and security controls covered in our [SOC 2 compliance checklist for SaaS startups](/insights/soc-2-compliance-startups/): one customer's runaway sync job should not slow everyone else down.",
         ],
         bullets: [
           "Limit per API key and per tenant, and set separate, lower limits on expensive endpoints such as search, exports and anything that sends messages.",
@@ -5985,7 +5985,7 @@ export const insights: Insight[] = [
           {
             heading: "A simple decision rule",
             paragraphs: [
-              "If nobody needs it, retire it. If it cannot or should not move yet, retain it. If a SaaS product does the job, repurchase. If it matters to the business and has a long life ahead, consider replatforming or refactoring. If speed is the priority and the app works, rehost or relocate now and optimize later.",
+              "If nobody needs it, retire it. If it cannot or should not move yet, retain it. If a SaaS product does the job, repurchase. If it matters to the business and has a long life ahead, consider replatforming or refactoring—and if containers are the target, pair that move with our [Kubernetes cost optimization guide](/insights/kubernetes-cost-optimization/) so cluster spend stays predictable. If speed is the priority and the app works, rehost or relocate now and optimize later.",
             ],
           },
         ],
@@ -6378,7 +6378,7 @@ export const insights: Insight[] = [
       {
         heading: "Tenancy and identity are product decisions",
         paragraphs: [
-          "Shared databases with loose permissions feel fast until a customer asks about isolation, audit, or SSO. Decide how orgs, users, and roles relate. Document tenant data boundaries. Treat billing and plan limits as product surfaces with clear enforcement points, not as afterthoughts in the checkout flow alone.",
+          "Shared databases with loose permissions feel fast until a customer asks about isolation, audit, or SSO. Decide how orgs, users, and roles relate. Document tenant data boundaries, and map them early against our [SOC 2 compliance checklist for SaaS startups](/insights/soc-2-compliance-startups/). Treat billing and plan limits as product surfaces with clear enforcement points, not as afterthoughts in the checkout flow alone.",
           "There are several valid tenancy models, from a fully shared database with a tenant key on every row to a separate database or stack per customer. Microsoft's [multitenant architecture guidance](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview) and the [AWS SaaS architecture fundamentals](https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/saas-architecture-fundamentals.html) whitepaper both compare these models and their tradeoffs clearly.",
         ],
         bullets: [
@@ -6487,7 +6487,7 @@ export const insights: Insight[] = [
       {
         heading: "Infrastructure as code and drift control",
         paragraphs: [
-          "If staging cannot be reproduced from code, production surprises are inevitable. Prefer infrastructure as code, documented promotion paths, and access patterns that match your risk profile. Snowflake environments that only one engineer understands are a single point of failure. Run a regular drift check so manual console changes are caught and either codified or reverted.",
+          "If staging cannot be reproduced from code, production surprises are inevitable. Prefer infrastructure as code, documented promotion paths, and access patterns that match your risk profile—the same change-management and least-privilege evidence auditors expect in our [SOC 2 compliance checklist for SaaS startups](/insights/soc-2-compliance-startups/). Snowflake environments that only one engineer understands are a single point of failure. Run a regular drift check so manual console changes are caught and either codified or reverted.",
         ],
         bullets: [
           "Pipelines with tests and gates before promotion",
