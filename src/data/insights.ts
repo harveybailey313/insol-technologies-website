@@ -1038,7 +1038,7 @@ export const insights: Insight[] = [
           {
             heading: "1. Define the use case and the minimum data set",
             paragraphs: [
-              "Write down who uses the app (patient, clinician, care manager, payer staff), where it launches, which data it reads, what it writes back and how fresh the data must be. Turn that into a list of FHIR resources and fields. A remote monitoring app might need Patient, Observation (vital signs), Condition and MedicationRequest, and write Observations back. Everything not on the list stays out of your scope request.",
+              "Write down who uses the app (patient, clinician, care manager, payer staff), where it launches, which data it reads, what it writes back and how fresh the data must be. Turn that into a list of FHIR resources and fields. A remote monitoring app might need Patient, Observation (vital signs), Condition and MedicationRequest, and write Observations back. Everything not on the list stays out of your scope request. If the use case is a virtual consultation, our [telemedicine app development guide](/insights/telemedicine-app-development/) shows how scheduling, video visits and EHR integration fit together.",
             ],
           },
           {
@@ -5113,7 +5113,7 @@ export const insights: Insight[] = [
             heading: "2. Map every place PHI goes",
             paragraphs: [
               "Draw a data flow diagram that shows where PHI is collected, processed, stored, transmitted, displayed and deleted. Include the less obvious paths: application logs, error trackers, analytics tools, push notifications, email and SMS, support tickets, file uploads, backups, test environments and any AI or third-party APIs. This map is the foundation of your risk analysis and of your vendor list. When that data flow connects to hospital EHRs via HL7 or SMART on FHIR, see our [HL7 FHIR integration guide](/insights/fhir-integration-guide/) for scopes, launch flows and testing.",
-              "Apply data minimization while you map. Every field you do not collect is one you never have to protect, so ask whether each piece of PHI is truly needed for the feature.",
+              "Apply data minimization while you map. Every field you do not collect is one you never have to protect, so ask whether each piece of PHI is truly needed for the feature. For video consultations and the systems around them, see our [telemedicine app development guide](/insights/telemedicine-app-development/).",
             ],
           },
           {
@@ -6031,7 +6031,7 @@ export const insights: Insight[] = [
       {
         heading: "Mobile apps across industries",
         paragraphs: [
-          "In [healthcare](/industries/healthcare/), apps such as patient portals or remote monitoring tools must protect sensitive data, control access carefully and often integrate with clinical systems. In [ecommerce](/industries/ecommerce/), fast product search, a smooth checkout and push notifications tied to orders matter most. [Travel and hospitality](/industries/travel-hospitality/) apps depend on booking, payment and loyalty integrations and must handle poor connectivity on the road; our [travel app development guide](/insights/travel-app-development/) covers these features in detail. For [technology and SaaS companies](/industries/technology/), the mobile app usually extends an existing platform, so shared APIs and consistent permissions are key, as covered in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
+          "In [healthcare](/industries/healthcare/), apps such as patient portals or remote monitoring tools must protect sensitive data, control access carefully and often integrate with clinical systems. For virtual consultations, our [telemedicine app development guide](/insights/telemedicine-app-development/) covers video visits, scheduling and integration requirements. In [ecommerce](/industries/ecommerce/), fast product search, a smooth checkout and push notifications tied to orders matter most. [Travel and hospitality](/industries/travel-hospitality/) apps depend on booking, payment and loyalty integrations and must handle poor connectivity on the road; our [travel app development guide](/insights/travel-app-development/) covers these features in detail. For [technology and SaaS companies](/industries/technology/), the mobile app usually extends an existing platform, so shared APIs and consistent permissions are key, as covered in our guide to [SaaS foundations that can scale](/insights/building-saas-foundations-that-can-scale/).",
         ],
       },
       {
